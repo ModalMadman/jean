@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jean's arcade</title>
-<meta name="claude:search" content="An arcade of nine games behind one menu of arcade cabinets: FreeCell, solitaire, crapette against the computer, dame de pique (Hearts), a jigsaw puzzle that also takes your own photos, nonograms, Minesweeper, a falling blocks game and 2048. In French or English, with written rules for each game, large text, and one teal and ivory look under a yellow neon sign with a night version.">
-<meta name="description" content="Neuf jeux dans un seul menu.">
+<meta name="claude:search" content="An arcade of ten games behind one menu of arcade cabinets: FreeCell, solitaire, crapette against the computer, dame de pique (Hearts), a jigsaw puzzle that also takes your own photos, nonograms, Minesweeper, a falling blocks game and 2048. In French or English, with written rules for each game, large text, and one teal and ivory look under a yellow neon sign with a night version.">
+<meta name="description" content="Dix jeux dans un seul menu.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jean's arcade">
@@ -57,7 +57,7 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
   <div id="cabs"></div>
   <div class="opts"><button id="lang"></button><button id="skin"></button><button id="easy"></button></div>
   <p id="inst" hidden></p>
-  <p class="ver" id="ver">Version 2026-12-21.604a</p>
+  <p class="ver" id="ver">Version 2026-12-21.c92e</p>
 </main>
 <section id="room" hidden>
   <header><button id="out"></button><b id="name"></b><button id="how"></button></header>
@@ -138,6 +138,20 @@ const RULES = {
     'If you take every heart and the queen of spades, the three others get 26 points.',
     'The game ends when someone reaches 100 points. The lowest total wins.']],
   jigsaw: [fr ? 'Reconstituez l’image.' : 'Put the picture back together.', []],
+  mahjong: fr ? ['Enlevez toutes les tuiles, deux par deux.', [
+    'Touchez une tuile, puis une autre tuile pareille. Les deux disparaissent.',
+    'On peut prendre une tuile si rien n’est posé dessus et si son côté gauche ou droit est libre.',
+    'Les tuiles pâles peuvent être prises. Les tuiles grises sont bloquées pour le moment.',
+    'Indice montre une paire. Annuler remet la dernière paire.',
+    'Nouvelle partie donne le choix : Facile a de grosses tuiles et on ne reste jamais pris.',
+    'S’il ne reste plus de paire, le jeu propose de mélanger les tuiles.']]
+    : ['Clear all the tiles, two by two.', [
+    'Tap a tile, then another one just like it. Both disappear.',
+    'You can take a tile if nothing sits on top of it and its left or right side is open.',
+    'Light tiles can be taken. Grey tiles are blocked for now.',
+    'Hint shows a pair. Undo puts the last pair back.',
+    'New game gives a choice: Easy has big tiles and you never get stuck.',
+    'If no pairs are left, the game offers to shuffle the tiles.']],
   nonograms: fr ? ['Noircissez les bonnes cases pour faire apparaître un dessin caché.', [
     'Les chiffres disent combien de cases noires se suivent dans la rangée ou la colonne, dans l’ordre.',
     'Entre deux groupes, il y a toujours au moins une case vide.',
@@ -217,13 +231,14 @@ const GAMES = [
   ['crapette', 'Crapette', 'Crapette', `<rect x="52" y="36" width="118" height="170" rx="13" fill="#9c2f2a" stroke="#fffdf6" stroke-width="6" transform="rotate(-8 110 120)"/><rect x="194" y="30" width="118" height="170" rx="13" fill="#1d5fa8" stroke="#fffdf6" stroke-width="6" transform="rotate(8 250 116)"/>` + card(182, 166, 0, 'J', '#111', SP)],
   ['dame-de-pique', 'Dame de pique', 'Queen of Spades', `<rect x="96" y="14" width="168" height="250" rx="16" fill="#fffdf6"/><text x="112" y="88" font-size="82" fill="#111">Q</text><path d="${SP}" fill="#111" transform="translate(186 170) scale(1.45)"/>`],
   ['jigsaw', 'Casse-tête', 'Jigsaw', `<g stroke="#0008" stroke-width="3"><path d="${JP}" fill="#ffcc00" transform="translate(62 40)"/><path d="${JP}" fill="#d0021b" transform="translate(172 40)"/><path d="${JP}" fill="#fffdf6" transform="translate(62 150)"/><path d="${JP}" fill="#6fa8e8" transform="translate(196 158) rotate(9)"/></g>`],
+  ['mahjong', 'Mahjong', 'Mahjong', [[62, 96, `<circle cx="59" cy="78" r="38" fill="#c4001a"/><circle cx="59" cy="78" r="23" fill="none" stroke="#fffdf6" stroke-width="7"/><circle cx="59" cy="78" r="8" fill="#fffdf6"/>`], [186, 96, `<circle cx="59" cy="78" r="38" fill="#c4001a"/><circle cx="59" cy="78" r="23" fill="none" stroke="#fffdf6" stroke-width="7"/><circle cx="59" cy="78" r="8" fill="#fffdf6"/>`], [116, 18, `<g fill="#0f7a45"><rect x="24" y="22" width="16" height="50" rx="7"/><rect x="78" y="22" width="16" height="50" rx="7"/><rect x="51" y="84" width="16" height="50" rx="7"/></g>`]].map(([x, y, a]) => `<g transform="translate(${x} ${y})"><rect x="9" y="9" width="118" height="156" rx="13" fill="#2f8478"/><rect width="118" height="156" rx="13" fill="#fffdf6" stroke="#8b8468" stroke-width="2"/>${a}</g>`).join('')],
   ['nonograms', 'Nonogrammes', 'Nonograms', grid(['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'], (v, x, y) => `<rect x="${48 + x * 38}" y="${26 + y * 38}" width="35" height="35" fill="${v === '1' ? '#d0021b' : '#fffdf6'}"/>`)],
   ['minesweeper', 'Démineur', 'Minesweeper', grid(['hh1h', 'h2f1', '1h21'], (v, x, y) => `<rect x="${30 + x * 76}" y="${28 + y * 76}" width="71" height="71" rx="4" fill="${v > 0 ? '#fffdf6' : '#7dbdb2'}"/>` + (v > 0 ? `<text x="${65 + x * 76}" y="${84 + y * 76}" text-anchor="middle" font-size="58" fill="${v === '1' ? '#1450b0' : '#116b34'}">${v}</text>` : v === 'f' ? `<path d="M${58 + x * 76} ${39 + y * 76}v50" stroke="#111" stroke-width="7"/><path d="M${61 + x * 76} ${39 + y * 76}l31 14-31 14z" fill="#d0021b"/>` : ''))],
   ['blockfall', 'Blockfall', 'Blockfall', blk([[1, 0], [2, 0], [3, 0], [2, 1]], '#ffcc00') + blk([[0, 3], [0, 4], [1, 4]], '#fffdf6') + blk([[3, 3], [4, 3], [3, 4], [4, 4]], '#ff8a7a')],
   ['2048', '2048', '2048', [['2', '#fffdf6', '#111'], ['0', '#ffcc00', '#111'], ['4', '#ffcc00', '#111'], ['8', '#fffdf6', '#111']].map(([t, b, c], i) => `<rect x="${68 + i % 2 * 116}" y="${26 + (i >> 1) * 116}" width="108" height="108" rx="12" fill="${b}"/><text x="${122 + i % 2 * 116}" y="${112 + (i >> 1) * 116}" text-anchor="middle" font-size="90" fill="${c}">${t}</text>`).join('')]
 ];
 // the light each screen gives off
-const GLOW = { freecell: '#2f9185', solitaire: '#2c5fa3', crapette: '#c98f12', 'dame-de-pique': '#a3302f', jigsaw: '#2f9185', nonograms: '#2c5fa3', minesweeper: '#c98f12', blockfall: '#2c4f94', '2048': '#a3302f' };
+const GLOW = { freecell: '#2f9185', solitaire: '#2c5fa3', crapette: '#c98f12', 'dame-de-pique': '#a3302f', jigsaw: '#2f9185', mahjong: '#a3302f', nonograms: '#2c5fa3', minesweeper: '#c98f12', blockfall: '#2c4f94', '2048': '#a3302f' };
 const cab = ([id, f, e, art]) => { const c = GLOW[id], t = fr ? f : e, n = 'g' + id; return `<button class="cab" data-id="${id}" aria-label="${t}"><svg viewBox="0 0 200 282" font-family="Barlow Condensed" font-weight="700" aria-hidden="true">
 <defs><radialGradient id="${n}" cy=".42" r=".72"><stop stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".45"/></radialGradient><radialGradient id="${n}f"><stop stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><linearGradient id="${n}m" x2="0" y2="1"><stop stop-color="#fffbe6"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs>
 <ellipse cx="100" cy="270" rx="99" ry="12" fill="url(#${n}f)"/><ellipse cx="102" cy="271" rx="78" ry="5" fill="#0006"/>

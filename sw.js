@@ -1,6 +1,6 @@
 // The whole arcade is one package. A new version is downloaded completely, then replaces the old one, so all the games update together.
-const VERSION = '2026-12-21.604a';
-const FILES = ["./", "index.html", "2048.html", "blockfall.html", "cards.css", "cards.js", "crapette.html", "dame-de-pique.html", "freecell.html", "icon.png", "jigsaw.html", "kit.css", "kit.js", "manifest.webmanifest", "minesweeper.html", "nonograms.html", "pic-balloons.jpg", "pic-garden.jpg", "pic-harbour.jpg", "pic-quilt.jpg", "pic-shelf.jpg", "pic-village.jpg", "solitaire.html"];
+const VERSION = '2026-12-21.c92e';
+const FILES = ["./", "index.html", "2048.html", "blockfall.html", "cards.css", "cards.js", "crapette.html", "dame-de-pique.html", "freecell.html", "icon.png", "jigsaw.html", "kit.css", "kit.js", "mahjong.html", "manifest.webmanifest", "minesweeper.html", "nonograms.html", "pic-balloons.jpg", "pic-garden.jpg", "pic-harbour.jpg", "pic-quilt.jpg", "pic-shelf.jpg", "pic-village.jpg", "solitaire.html"];
 self.addEventListener('install', e => e.waitUntil(caches.open('arcade-' + VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('arcade-') && k !== 'arcade-' + VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
