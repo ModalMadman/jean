@@ -65,3 +65,4 @@ html[class*=g-].g-minesweeper .app,html[class*=g-].g-blockfall .app{max-width:10
 .g-minesweeper .app{grid-template-rows:1fr auto auto auto auto 1fr}.g-minesweeper header{grid-area:2/2}.g-minesweeper .levels{grid-area:3/2}.g-minesweeper .readout{grid-area:4/2}.g-minesweeper .modes,.g-minesweeper #goon{grid-area:5/2}.g-minesweeper .help{grid-area:6/2}.g-minesweeper .levels button{padding-inline:4px!important}
 .g-blockfall .app{grid-template-rows:1fr auto auto auto 1fr}.g-blockfall header{grid-area:2/2;justify-content:center!important}.g-blockfall .stats{grid-area:3/2}.g-blockfall .pad{grid-area:4/2}html[class*=g-].g-blockfall .pad{grid-template-columns:1fr 1fr!important}.g-blockfall .help{grid-area:5/2}
 .g-dame-de-pique #table{--hw:clamp(62px,min(12vw,12.2vh),130px)!important}.g-dame-de-pique .me{padding-top:4px!important;padding-bottom:4px!important}}
+.easy .board.scroll .c{touch-action:pan-x pan-y}

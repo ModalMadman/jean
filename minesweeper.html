@@ -354,15 +354,14 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     clearPress();
     press = {i:i, x:e.clientX, y:e.clientY, held:false, timer:null};
     // A hold that flags is quick, so a short hold rarely digs by accident. A hold that digs is slow, so a slow tap never digs.
-    var holdMs = S.mode === 'dig' ? 180 : 450;
+    var holdMs = EASY ? 550 : S.mode === 'dig' ? 180 : 450;   // easy touch: a long press always plants or lifts a flag, never digs
     boardEl.style.setProperty('--hold', holdMs + 'ms');
     if (S.st[i] !== 1) cells[i].classList.add('press');
-    if (EASY) return;   // easy touch: no holding, the Dig and Flag buttons decide
     press.timer = setTimeout(function(){
       if (!press) return;
       press.held = true;
       cells[press.i].classList.remove('press');
-      if (S.st[press.i] !== 1){ if (S.mode === 'dig') flag(press.i); else { buzz(12); dig(press.i); } }
+      if (S.st[press.i] !== 1){ if (EASY || S.mode === 'dig') flag(press.i); else { buzz(12); dig(press.i); } }
     }, holdMs);
   });
   boardEl.addEventListener('pointermove', function(e){
