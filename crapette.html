@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr" class="g-crapette" data-words="own">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crapette</title>
+<link rel="stylesheet" href="cards.css">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<script src="cards.js"></script>
+</head>
+<body>
+<style>
+#table{--cw:90px;--gap:10px;padding:8px;display:flex;flex-direction:column;gap:9px;max-width:none;border-radius:0!important;border-inline:0!important}
+.row{display:flex;justify-content:center;gap:var(--gap);align-items:flex-start;padding:7px;border:3px solid transparent;border-radius:14px}
+.row.on{border-color:var(--acc)}.sp{width:calc(var(--gap)*1.5);flex:none}
+.pile{text-align:center;font:600 17px/1.3 var(--ui);flex:none;width:var(--cw)}.pile .slot{margin:0 auto 3px}.pile em{font-style:normal;display:block;white-space:nowrap;margin:0 -30px}
+@media(max-width:560px){.pile{font-size:14px}.pile .nx{font-size:17px!important}#her .pile{font-size:12px!important}.who{font-size:18px!important;min-width:44px!important}.row{padding:4px!important}}
+.pile .nx{font:700 23px/1.15 var(--num);color:var(--acc)}
+#her{--cw:calc(var(--big)*.62)}#her .pile{font-size:15px}.who{font:700 23px/1.1 var(--num);align-self:center;min-width:52px;text-align:center}
+#hand{min-height:calc(var(--big)*1.4 + 30px);align-items:flex-end}#hand .slot{border-color:transparent}
+.card.pick{transform:translateY(-16px);box-shadow:0 0 0 6px var(--sel),0 8px 18px var(--shade)}
+.ok{cursor:pointer}.ok>.slot{border-color:var(--acc);box-shadow:0 0 0 5px var(--acc);border-radius:var(--r)}
+.slot[data-t=dis] .i{font-size:calc(var(--cw)*var(--f0))}.slot[data-t=odis] .i{font-size:calc(var(--cw)*var(--f1))}.slot[data-t=dis] .i,.slot[data-t=odis] .i{top:2.500%}
+.card.jk{color:#5a2a94}.card.jk .c{font-size:calc(var(--cw)*.66);color:var(--cred)}.card.jk .i{font-size:calc(var(--cw)*.25)}
+/* on its side, the table is two rows of two */
+#table.two{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:26px;align-items:start}#table.two #hand{align-self:start;min-height:0}
+#say{text-align:center;font-weight:700;font-size:21px;min-height:58px;display:flex;align-items:center;justify-content:center;gap:16px;padding:4px 10px}
+#go{min-height:58px;padding:0 26px;border:0;border-radius:30px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:22px}#go[hidden]{display:none}#go.soft{background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:8px;font-weight:600;font-size:19px;min-height:54px}
+</style>
+<header><div class="btns"><button id="undo"></button><button id="hint" class="main"></button><button id="newg"></button></div></header>
+<main id="table"><div class="row" id="her"></div><div class="row" id="mid"></div><div class="row" id="mine"></div><div class="row" id="hand"></div></main>
+<div id="say"><span id="msg"></span><button id="go" hidden></button></div>
+<div class="dlg" id="end"><div class="box"><h2 id="eh"></h2><p id="ep"></p><div class="row"><button class="go" id="e1"></button><button id="e2"></button></div></div></div>
+<script>
+{
+const { shuffle, glide, nope, hint, clear, touch, GLIDE, $ } = CARDS, fr = KIT.lang === 'fr', RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', her: 'Lise', cr: 'Crapette', pige: 'Pige', jok: 'Jokers', dis: 'Défausse', next: n => `il faut ${n}`, fresh: 'as', yours: 'À vous de jouer', put: 'Touchez une de vos quatre piles pour finir votre tour', jput: 'Touchez une pile du milieu pour le joker', stuck: 'Défaussez une carte, ou passez', none: 'Aucune carte ne peut aller', pass: 'Passer', sure2: 'Oui, passer mon tour', stop: 'Vous ne pouvez pas jouer. Lise continue.', herstop: 'Lise ne peut pas jouer. À vous encore !', both: 'Personne ne peut jouer : nouvelles cartes pour tous', hers: 'Lise joue…', again: 'Main vide : vous rejouez !', win: 'Vous gagnez !', winP: 'Votre crapette et votre main sont vides.', lose: 'Lise gagne', loseP: 'Sa crapette et sa main sont vides.', block: 'Plus personne ne peut jouer', blockP: 'La partie est nulle.', sure: 'Nouvelle partie ?', sureP: 'La partie en cours sera perdue.', no: 'Non, continuer', yes: 'Oui, recommencer', close: 'Fermer' }
+  : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: 'Lise', cr: 'Crapette', pige: 'Draw pile', jok: 'Jokers', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', jput: 'Tap a middle pile for the joker', stuck: 'Discard a card, or pass', none: 'No card can go anywhere', pass: 'Pass', sure2: 'Yes, pass my turn', stop: 'You cannot play. Lise carries on.', herstop: 'Lise cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Lise is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Lise wins', loseP: 'Her crapette and her hand are empty.', block: 'Nobody can play any more', blockP: 'The game is a draw.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
+$('undo').textContent = T.undo; $('hint').textContent = T.hint; $('newg').textContent = T.newg; 
+
+// ---------- the rules ----------
+// Two packs with their jokers. Pack 1 (0..51, jokers 104, 105): 5 cards each, the rest is the pige. Pack 2 (52..103, jokers 106, 107): half each, the crapettes.
+const HAND = 5, joker = c => c >= 104, rank = c => (c % 52) >> 2, top = a => a[a.length - 1], clone = s => JSON.parse(JSON.stringify(s));
+function deal() {
+  const a = shuffle([...Array(52).keys(), 104, 105]), b = shuffle([...Array(52).keys()].map(c => c + 52).concat(106, 107));
+  const s = { p: [0, 1].map(k => ({ cr: b.slice(k * 27, k * 27 + 27), hand: [], jok: [], dis: [[], [], [], []] })), pige: a, done: [], mid: [], turn: 0, dry: 0, n: 0, over: false };
+  s.p.forEach(p => { fill(s, p); flipJokers(p); }); return s;
+}
+function fill(s, p) { const got = []; while (p.hand.length < HAND) { if (!s.pige.length) { if (!s.done.length) break; s.pige = shuffle(s.done); s.done = []; } const c = s.pige.pop(); p.hand.push(c); got.push(c); } return got; }
+const flipJokers = p => { while (p.cr.length && joker(top(p.cr))) p.jok.push(p.cr.pop()); };   // a joker turned up in the crapette is set aside
+const cardOf = (s, a) => { const p = s.p[s.turn]; return a.t === 'cr' ? top(p.cr) : a.t === 'dis' ? top(p.dis[a.i]) : a.c; };
+// b: {t:'mid', i} (i === mid.length starts a pile) or {t:'dis', i}
+function can(s, a, b) {
+  const c = cardOf(s, a); if (c == null) return false;
+  if (b.t === 'mid') { const m = s.mid[b.i]; if (b.i > s.mid.length) return false; return joker(c) || rank(c) === (m ? m.length : 0); }
+  if (b.t !== 'dis' || a.t !== 'hand' || joker(c)) return false;
+  const t = top(s.p[s.turn].dis[b.i]); return t == null || rank(t) === rank(c) || rank(t) === rank(c) + 1;
+}
+// plays a card; returns 'again' (empty hand, new cards, same player), 'turn' (discarded), 'win' or ''
+function play(s, a, b) {
+  const p = s.p[s.turn], c = cardOf(s, a); s.dry = 0; s.re = 0; s.n++;
+  if (a.t === 'cr') { p.cr.pop(); flipJokers(p); } else if (a.t === 'dis') p.dis[a.i].pop(); else { const q = a.t === 'jok' ? p.jok : p.hand; q.splice(q.indexOf(c), 1); }
+  if (b.t === 'dis') p.dis[b.i].push(c); else { (s.mid[b.i] || (s.mid[b.i] = [])).push(c); if (s.mid[b.i].length === 13) s.done.push(...s.mid.splice(b.i, 1)[0]); }
+  if (!p.cr.length && !p.hand.length) return 'win';
+  if (!p.hand.length) return 'again';
+  return b.t === 'dis' ? 'turn' : '';
+}
+const mids = s => [...s.mid.keys(), s.mid.length].map(i => ({ t: 'mid', i })), piles = [0, 1, 2, 3].map(i => ({ t: 'dis', i }));
+const hands = s => s.p[s.turn].hand.map(c => ({ t: 'hand', c }));
+const plays = s => { const o = []; for (const a of [{ t: 'cr' }, ...piles, ...hands(s), ...s.p[s.turn].jok.map(c => ({ t: 'jok', c }))]) for (const b of mids(s)) if (can(s, a, b)) { o.push([a, b]); } return o; };
+const throws = s => { const o = []; for (const a of hands(s)) for (const b of piles) if (can(s, a, b)) o.push([a, b]); return o; };
+const locked = (s, k) => { const t = s.turn; s.turn = k; const r = !plays(s).length && !throws(s).length; s.turn = t; return r; };
+// when neither player can place a single card, both hands go back into the pige and five new cards are drawn
+function redeal(s) { s.pige = shuffle([...s.pige, ...s.done, ...s.p[0].hand, ...s.p[1].hand]); s.done = []; s.p.forEach(p => { p.hand = []; }); s.p.forEach(p => fill(s, p)); s.re = (s.re || 0) + 1; }
+// ---------- thinking, for Lise and for the hint ----------
+// It uses only what a person at the table could see: its own hand, the piles, both crapette tops. Never the other hand, the pige or the next crapette card.
+// How many cards player k still lacks to bring a middle pile up to their crapette card (99: no way)
+function lacks(s, k, withHand) {
+  const p = s.p[k], t = top(p.cr); if (t == null) return 99; const r = rank(t); let bestN = 99;
+  for (let i = 0; i <= s.mid.length; i++) {
+    let n = i < s.mid.length ? s.mid[i].length : 0, miss = 0; if (n > r) continue;
+    const h = withHand ? p.hand.filter(c => !joker(c)).map(rank) : [], at = p.dis.map(x => x.length); let j = p.jok.length + (withHand ? p.hand.filter(joker).length : 0);
+    for (; n < r; n++) { const q = at.findIndex((l, d) => l && rank(p.dis[d][l - 1]) === n), g = h.indexOf(n); if (q >= 0) at[q]--; else if (g >= 0) h.splice(g, 1); else if (j) j--; else miss++; }
+    bestN = Math.min(bestN, miss);
+  }
+  return bestN;
+}
+const DANGER = [95, 30, 11, 4, 1], HOPE = [0, 14, 7, 3, 1];
+function worth(s, me) { const p = s.p[me], d = lacks(s, 1 - me, false), o = lacks(s, me, true); return -(DANGER[d] || 0) + (HOPE[o] || 0) + 5 * (HAND - p.hand.length) + 11 * (p.jok.length + p.hand.filter(joker).length) + 4 * p.dis.filter(x => !x.length).length; }
+function best(s0, must) {
+  const me = s0.turn, slim = clone({ turn: me, mid: s0.mid, done: [], pige: [], p: s0.p.map(p => ({ cr: p.cr.length > 1 ? [-1, top(p.cr)] : p.cr, hand: p.hand, jok: p.jok, dis: p.dis })) });
+  let top1 = null, topV = -1e9, seen = new Set(), nodes = 0;
+  const offer = (v, first) => { if (first && v > topV) { topV = v; top1 = first; } };
+  if (!must) { topV = worth(slim, me); }   // playing nothing
+  (function look(s, first, depth) {
+    if (++nodes > 1500) return;
+    // stop here with a discard: same card first, then one below, an empty pile last
+    for (const m of throws(s)) { const c = m[0].c, e = top(s.p[me].dis[m[1].i]), n = clone(s), r = play(n, ...m); offer((r === 'win' ? 1000 : r === 'again' ? 22 - (DANGER[lacks(n, 1 - me, false)] || 0) * .6 : worth(n, me)) + (e == null ? rank(c) * .25 : rank(e) === rank(c) ? 3 : 2) + rank(c) * .05, first || m); }
+    if (first) offer(worth(s, me), first);   // or stop without discarding
+    if (depth > 12) return;
+    for (const m of plays(s)) {
+      const n = clone(s), jk = joker(cardOf(s, m[0])), r = play(n, ...m), f = first || m, risk = DANGER[lacks(n, 1 - me, false)] || 0;
+      if (r === 'win') { offer(1000, f); continue; }
+      // a crapette card gone or a hand of new cards: what comes next is unknown, so judge it here
+      if (m[0].t === 'cr') { offer(100 - risk * .55 + 11 * (n.p[me].jok.length + n.p[me].hand.filter(joker).length) + 3 * (HAND - n.p[me].hand.length) - depth * .1, f); continue; }
+      if (r === 'again') { offer(26 - risk * .6 + 11 * n.p[me].jok.length, f); continue; }
+      const key = JSON.stringify([n.mid.map(x => x.length).sort(), n.p[me].hand.slice().sort(), n.p[me].dis.map(x => x.length), n.p[me].jok.length]);
+      if (seen.has(key)) continue; seen.add(key); look(n, f, depth + 1);
+    }
+  })(slim, null, 0);
+  return top1;
+}
+
+// ---------- drawing ----------
+let S, hist = [], busy = false, tick = null, pick = null, note = '', sure = false;
+const html = (c, at, cls) => joker(c) ? `<div class="card jk ${cls || ''}" data-c="${c}" ${at}><span class="i">JOKER</span><span class="c">\u2605\uFE0E</span></div>` : CARDS.html(c, at, cls);
+const save = () => { try { localStorage.setItem('crapette-pige', JSON.stringify(S)); } catch (e) {} };
+function draw() {
+  const W = innerWidth - 22, H = innerHeight - $('table').getBoundingClientRect().top - 70, g = Math.max(5, Math.min(11, innerWidth * .013)), two = innerWidth >= 900 && innerWidth > innerHeight, 
+    // every card in the discard piles shows its rank, so a run can be planned; long piles close up a little, then the cards shrink
+    len = k => Math.max(3, ...S.p[k].dis.map(x => x.length)), step = n => n < 7 ? .44 : Math.max(.34, .44 - (n - 6) * .025), L0 = len(0), L1 = len(1), s0 = step(L0), s1 = step(L1),
+    mine = 1.4 + s0 * (L0 - 1), hers = .62 * (1.4 + s1 * (L1 - 1)),
+    cw = Math.max(38, Math.min(128, two ? (W - 66 - 15 * g) / (S.p[0].jok.length ? 11.9 : 10.3) : (W - 11 * g) / 6.5, two ? (H - 112) / (Math.max(hers, 1.4) + mine) : (H - 220) / (hers + 1.4 + mine + 1.4))), t = $('table').style;
+  $('table').classList.toggle('two', two);
+  t.setProperty('--cw', cw + 'px'); t.setProperty('--big', cw + 'px'); t.setProperty('--gap', g + 'px'); t.setProperty('--f0', Math.min(.38, s0 - .06)); t.setProperty('--f1', Math.min(.38, s1 - .06));
+  const me = S.turn === 0 && !S.over, sel = me && pick, okTo = b => sel && can(S, sel, b);
+  const slot = (ty, i, inner, name, ok, style = '') => `<div class="pile${ok ? ' ok' : ''}" ${style}><div class="slot" data-t="${ty}" data-i="${i}">${inner}</div>${name}</div>`;
+  const fan = (x, at, w, step) => { return x.map((c, k) => html(c, `${at} style="top:${k * w * step}px"`)).join(''); };
+  const side = (p, k, w) => { const n = k ? 'o' : '', at = (ty, i) => `data-t="${n + ty}" data-i="${i}"`;
+    return (k ? `<div class="who">${T.her}<br><small>${T.inhand(p.hand.length)}</small></div>` : '') + slot(n + 'cr', 0, (p.cr.length > 1 ? CARDS.back(at('cr', 0), k ? 'two' : '') : '') + (p.cr.length ? html(top(p.cr), at('cr', 0)) : ''), `<em>${T.cr}</em>`) + '<div class="sp"></div>'
+      + p.dis.map((x, i) => slot(n + 'dis', i, fan(x, at('dis', i), w, k ? s1 : s0), '', !k && okTo({ t: 'dis', i }), `style="padding-bottom:${w * (k ? s1 : s0) * ((k ? L1 : L0) - 1)}px"`)).join('')
+      + (p.jok.length ? '<div class="sp"></div>' + slot(n + 'jok', 0, p.jok.map((c, i) => html(c, `${at('jok', 0)} style="left:${i * w * .16}px"`, sel && sel.c === c ? 'pick' : '')).join(''), `<em>${T.jok}</em>`) : ''); };
+  $('her').innerHTML = side(S.p[1], 1, cw * .62); $('mine').innerHTML = side(S.p[0], 0, cw);
+  const n = S.mid.length + 2, mw = Math.min(cw, ((two ? W * .56 : W) - 20 - (n + 2) * g) / (n + .1)); $('mid').style.setProperty('--cw', mw + 'px');
+  $('mid').innerHTML = slot('pige', 0, S.pige.length ? CARDS.back('data-t="pige" data-i="0"') : '', `<em>${T.pige} ${S.pige.length}</em>`) + '<div class="sp"></div>'
+    + S.mid.map((x, i) => slot('mid', i, x.slice(-2).map(c => html(c, `data-t="mid" data-i="${i}"`)).join(''), `<em class="nx">${T.next(RK[x.length])}</em>`, okTo({ t: 'mid', i }))).join('') + slot('mid', S.mid.length, 'A', `<em class="nx">${T.fresh}</em>`, okTo({ t: 'mid', i: S.mid.length }));
+  $('hand').innerHTML = S.p[0].hand.map(c => slot('hand', 0, html(c, 'data-t="hand" data-i="0"', sel && sel.c === c ? 'pick' : ''), '')).join('');
+  $('her').classList.toggle('on', S.turn === 1 && !S.over); $('hand').classList.toggle('on', me);
+  const free = me && !busy, stuck = free && !plays(S).length, dead = stuck && !throws(S).length;
+  $('msg').textContent = S.over ? '' : !me ? note || T.hers : busy && note ? note : sel ? (joker(cardOf(S, sel)) ? T.jput : T.put) : dead ? T.none : note || (stuck ? T.stuck : T.yours); $('go').hidden = !me; $('go').disabled = !free; $('go').classList.toggle('soft', !dead && !sure); $('go').textContent = sure ? T.sure2 : T.pass;
+  $('undo').disabled = !free || !hist.length;
+}
+// new cards come from the pige
+function deck(cards) { const r = document.querySelector('[data-t="pige"]')?.getBoundingClientRect(), o = {}; if (r) cards.forEach(c => { o[c] = r; }); return o; }
+
+// ---------- playing ----------
+function begin(say = '') { note = say; sure = false; const got = fill(S, S.p[S.turn]), from = deck(got); hist = []; pick = null; busy = S.turn === 1; glide(draw, S.turn === 0 ? from : null); save(); const now = S;
+  if (locked(S, S.turn)) {   // stuck from the start: the other player goes on until this one can play
+    const both = locked(S, 1 - S.turn); busy = true;
+    if (both && (S.re || 0) >= 12) return finish(-1);
+    if (S.turn === 0 || both) note = both ? T.both : T.stop; draw();
+    tick = setTimeout(() => { if (S !== now) return; if (both) { redeal(S); return begin(); } const k = S.turn; S.turn = 1 - k; begin(k ? T.herstop : T.stop); }, both || S.turn === 0 ? 2000 : 900); return;
+  }
+  if (S.turn === 1) lise();
+}
+function act(a, b, from) {
+  if (S.turn === 0) hist.push(clone(S)); pick = null; note = ''; sure = false; const r = play(S, a, b); busy = true; glide(draw, from); save(); const now = S;
+  tick = setTimeout(() => { if (S !== now) return;
+    if (r === 'win') return finish(S.turn);
+    if (r === 'again') { begin(); if (S.turn === 0) { note = T.again; draw(); } return; }
+    if (r === 'turn') { S.turn = 1 - S.turn; return begin(); }
+    busy = S.turn === 1; draw(); if (S.turn === 1) lise();
+  }, GLIDE + 60);
+}
+function pass() { S.turn = 1 - S.turn; begin(); }
+function lise() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, 950); }
+function finish(p) { S.over = true; busy = false; draw(); save(); p < 0 ? show(T.block, T.blockP, T.newg, T.close, start) : show(p ? T.lose : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
+function show(h, t, a, b, fa) { $('eh').textContent = h; $('ep').textContent = t; $('e1').textContent = a; $('e2').textContent = b; $('e1').onclick = () => { $('end').classList.remove('on'); fa && fa(); }; $('e2').onclick = () => $('end').classList.remove('on'); $('end').classList.add('on'); }
+function start() { clearTimeout(tick); S = deal(); begin(); }
+// one tap plays a card in the middle when it fits. A card that does not fit is lifted, and a second tap on one of the four piles discards it, so a slip never ends the turn.
+function tap(a, e) {
+  sure = false;
+  if (pick && a.t === 'dis' && can(S, pick, { t: 'dis', i: a.i })) return act(pick, { t: 'dis', i: a.i });
+  const c = cardOf(S, a), el = () => document.querySelector(`#table .card[data-c="${e.dataset.c}"]`);
+  if (pick && pick.c === c) { pick = null; return draw(); }
+  if (!joker(c)) { const b = mids(S).find(b => can(S, a, b)); if (b) return act(a, b); if (a.t !== 'hand' || !piles.some(b => can(S, a, b))) { pick = null; draw(); return nope(el()); } }
+  pick = a; draw();
+}
+touch({
+  ready: () => S && !busy && !S.over && S.turn === 0,
+  can: (a, b) => can(S, a, b),
+  src: e => { const t = e.dataset.t; return t === 'cr' ? { t } : t === 'dis' ? { t, i: +e.dataset.i } : t === 'hand' || t === 'jok' ? { t, c: +e.dataset.c } : null; },
+  grab: e => e.dataset.t === 'dis' ? e.parentElement.lastElementChild : e,   // touching anywhere on a pile takes its top card
+  tap, drop: (a, b, from) => b ? act(a, b, from) : glide(draw, from),
+  other: (z, c) => { const b = { t: z.dataset.t, i: +z.dataset.i }; if (pick && can(S, pick, b)) act(pick, b); else if (pick) { pick = null; draw(); } else nope(c); }
+});
+// passing is always allowed; it asks once more, so a stray tap never gives the turn away
+$('go').onclick = () => { if (busy || S.turn || S.over) return; if (sure || (!plays(S).length && !throws(S).length)) return pass(); sure = true; pick = null; draw(); };
+$('undo').onclick = () => { if (busy || !hist.length || S.turn) return; const h = hist.pop(); pick = null; note = ''; sure = false; glide(() => { S = h; draw(); }); save(); };
+$('newg').onclick = () => { if (S.over) return start(); show(T.sure, T.sureP, T.no, T.yes, null); $('e2').onclick = () => { $('end').classList.remove('on'); start(); }; };
+$('hint').onclick = () => { if (busy || S.turn || S.over) return; const m = best(S); if (!m) return hint($('go')); if (m[1].t === 'dis' || joker(cardOf(S, m[0]))) { pick = m[0]; draw(); } const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`); hint(document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`), z.querySelector('.card:last-child') || z); };
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => S && draw(), 80); }); document.fonts?.ready.then(() => S && draw());
+if (location.hash === '#test') window.X = { get S() { return S; }, set S(v) { S = v; }, get busy() { return busy; }, deal, fill, can, play, plays, throws, best, lacks, cardOf, start, locked, redeal, begin };
+try { S = JSON.parse(localStorage.getItem('crapette-pige')); } catch (e) {}
+if (S && S.p && !S.over) { if (S.p[S.turn].cr.length || S.p[S.turn].hand.length) { busy = S.turn === 1; draw(); if (S.turn === 1) lise(); else if (!S.p[0].hand.length) begin(); } } else start();
+}
+</script>
+</body>
+</html>
