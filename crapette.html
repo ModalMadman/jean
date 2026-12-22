@@ -35,8 +35,8 @@
 <script>
 {
 const { shuffle, glide, nope, hint, clear, touch, GLIDE, $ } = CARDS, fr = KIT.lang === 'fr', RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', her: 'Lise', cr: 'Crapette', pige: 'Pige', jok: 'Jokers', dis: 'Défausse', next: n => `il faut ${n}`, fresh: 'as', yours: 'À vous de jouer', put: 'Touchez une de vos quatre piles pour finir votre tour', jput: 'Touchez une pile du milieu pour le joker', stuck: 'Défaussez une carte, ou passez', none: 'Aucune carte ne peut aller', pass: 'Passer', sure2: 'Oui, passer mon tour', stop: 'Vous ne pouvez pas jouer. Lise continue.', herstop: 'Lise ne peut pas jouer. À vous encore !', both: 'Personne ne peut jouer : nouvelles cartes pour tous', hers: 'Lise joue…', again: 'Main vide : vous rejouez !', win: 'Vous gagnez !', winP: 'Votre crapette et votre main sont vides.', lose: 'Lise gagne', loseP: 'Sa crapette et sa main sont vides.', block: 'Plus personne ne peut jouer', blockP: 'La partie est nulle.', sure: 'Nouvelle partie ?', sureP: 'La partie en cours sera perdue.', no: 'Non, continuer', yes: 'Oui, recommencer', close: 'Fermer' }
-  : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: 'Lise', cr: 'Crapette', pige: 'Draw pile', jok: 'Jokers', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', jput: 'Tap a middle pile for the joker', stuck: 'Discard a card, or pass', none: 'No card can go anywhere', pass: 'Pass', sure2: 'Yes, pass my turn', stop: 'You cannot play. Lise carries on.', herstop: 'Lise cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Lise is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Lise wins', loseP: 'Her crapette and her hand are empty.', block: 'Nobody can play any more', blockP: 'The game is a draw.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
+const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', her: 'Paddy', cr: 'Crapette', pige: 'Pige', jok: 'Jokers', dis: 'Défausse', next: n => `il faut ${n}`, fresh: 'as', yours: 'À vous de jouer', put: 'Touchez une de vos quatre piles pour finir votre tour', jput: 'Touchez une pile du milieu pour le joker', stuck: 'Défaussez une carte, ou passez', none: 'Aucune carte ne peut aller', pass: 'Passer', sure2: 'Oui, passer mon tour', stop: 'Vous ne pouvez pas jouer. Paddy continue.', herstop: 'Paddy ne peut pas jouer. À vous encore !', both: 'Personne ne peut jouer : nouvelles cartes pour tous', hers: 'Paddy joue…', again: 'Main vide : vous rejouez !', win: 'Vous gagnez !', winP: 'Votre crapette et votre main sont vides.', lose: 'Paddy gagne', loseP: 'Sa crapette et sa main sont vides.', block: 'Plus personne ne peut jouer', blockP: 'La partie est nulle.', sure: 'Nouvelle partie ?', sureP: 'La partie en cours sera perdue.', no: 'Non, continuer', yes: 'Oui, recommencer', close: 'Fermer' }
+  : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: 'Paddy', cr: 'Crapette', pige: 'Draw pile', jok: 'Jokers', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', jput: 'Tap a middle pile for the joker', stuck: 'Discard a card, or pass', none: 'No card can go anywhere', pass: 'Pass', sure2: 'Yes, pass my turn', stop: 'You cannot play. Paddy carries on.', herstop: 'Paddy cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Paddy is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Paddy wins', loseP: 'His crapette and his hand are empty.', block: 'Nobody can play any more', blockP: 'The game is a draw.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
 $('undo').textContent = T.undo; $('hint').textContent = T.hint; $('newg').textContent = T.newg; 
 
 // ---------- the rules ----------
@@ -73,7 +73,7 @@ const throws = s => { const o = []; for (const a of hands(s)) for (const b of pi
 const locked = (s, k) => { const t = s.turn; s.turn = k; const r = !plays(s).length && !throws(s).length; s.turn = t; return r; };
 // when neither player can place a single card, both hands go back into the pige and five new cards are drawn
 function redeal(s) { s.pige = shuffle([...s.pige, ...s.done, ...s.p[0].hand, ...s.p[1].hand]); s.done = []; s.p.forEach(p => { p.hand = []; }); s.p.forEach(p => fill(s, p)); s.re = (s.re || 0) + 1; }
-// ---------- thinking, for Lise and for the hint ----------
+// ---------- thinking, for Paddy and for the hint ----------
 // It uses only what a person at the table could see: its own hand, the piles, both crapette tops. Never the other hand, the pige or the next crapette card.
 // How many cards player k still lacks to bring a middle pile up to their crapette card (99: no way)
 function lacks(s, k, withHand) {
@@ -152,7 +152,7 @@ function begin(say = '') { note = say; sure = false; const got = fill(S, S.p[S.t
     if (S.turn === 0 || both) note = both ? T.both : T.stop; draw();
     tick = setTimeout(() => { if (S !== now) return; if (both) { redeal(S); return begin(); } const k = S.turn; S.turn = 1 - k; begin(k ? T.herstop : T.stop); }, both || S.turn === 0 ? 2000 : 900); return;
   }
-  if (S.turn === 1) lise();
+  if (S.turn === 1) paddy();
 }
 function act(a, b, from) {
   if (S.turn === 0) hist.push(clone(S)); pick = null; note = ''; sure = false; const r = play(S, a, b); busy = true; glide(draw, from); save(); const now = S;
@@ -160,11 +160,11 @@ function act(a, b, from) {
     if (r === 'win') return finish(S.turn);
     if (r === 'again') { begin(); if (S.turn === 0) { note = T.again; draw(); } return; }
     if (r === 'turn') { S.turn = 1 - S.turn; return begin(); }
-    busy = S.turn === 1; draw(); if (S.turn === 1) lise();
+    busy = S.turn === 1; draw(); if (S.turn === 1) paddy();
   }, GLIDE + 60);
 }
 function pass() { S.turn = 1 - S.turn; begin(); }
-function lise() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, 950); }
+function paddy() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, 950); }
 function finish(p) { S.over = true; busy = false; draw(); save(); p < 0 ? show(T.block, T.blockP, T.newg, T.close, start) : show(p ? T.lose : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
 function show(h, t, a, b, fa) { $('eh').textContent = h; $('ep').textContent = t; $('e1').textContent = a; $('e2').textContent = b; $('e1').onclick = () => { $('end').classList.remove('on'); fa && fa(); }; $('e2').onclick = () => $('end').classList.remove('on'); $('end').classList.add('on'); }
 function start() { clearTimeout(tick); S = deal(); begin(); }
@@ -193,7 +193,7 @@ $('hint').onclick = () => { if (busy || S.turn || S.over) return; const m = best
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => S && draw(), 80); }); document.fonts?.ready.then(() => S && draw());
 if (location.hash === '#test') window.X = { get S() { return S; }, set S(v) { S = v; }, get busy() { return busy; }, deal, fill, can, play, plays, throws, best, lacks, cardOf, start, locked, redeal, begin };
 try { S = JSON.parse(localStorage.getItem('crapette-pige')); } catch (e) {}
-if (S && S.p && !S.over) { if (S.p[S.turn].cr.length || S.p[S.turn].hand.length) { busy = S.turn === 1; draw(); if (S.turn === 1) lise(); else if (!S.p[0].hand.length) begin(); } } else start();
+if (S && S.p && !S.over) { if (S.p[S.turn].cr.length || S.p[S.turn].hand.length) { busy = S.turn === 1; draw(); if (S.turn === 1) paddy(); else if (!S.p[0].hand.length) begin(); } } else start();
 }
 </script>
 </body>
