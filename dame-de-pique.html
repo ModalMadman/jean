@@ -153,7 +153,7 @@ function newGame() { G = { scores: [0, 0, 0, 0], round: 0 }; newRound(); }
 function newRound() {
   const d = shuffled();
   G.hands = [0, 1, 2, 3].map(p => sortHand(d.slice(p * 13, p * 13 + 13)));
-  G.taken = [0, 0, 0, 0]; G.trick = []; G.played = []; G.pick = []; G.got = []; G.phase = 'pass';
+  G.taken = [0, 0, 0, 0]; G.trick = []; G.played = []; G.pick = []; G.got = []; G.gave = []; G.dry = [[], [], [], []]; G.phase = 'pass';
   G.leader = G.round % 4;   // a new player starts each round, going round clockwise
   G.turn = G.leader;
   save(); draw();
@@ -162,7 +162,7 @@ function doPass() {
   const give = [0, 1, 2, 3].map(p => p === 0 ? G.pick.slice() : aiPass(G.hands[p]));
   [0, 1, 2, 3].forEach(p => { G.hands[p] = G.hands[p].filter(c => !give[p].includes(c)); });
   [0, 1, 2, 3].forEach(p => { const to = (p + 1) % 4; G.hands[to].push(...give[p]); sortHand(G.hands[to]); });
-  G.got = give[3]; G.pick = []; G.phase = 'got';
+  G.gave = give; G.got = give[3]; G.pick = []; G.phase = 'got';
   save(); draw();
 }
 function startPlay() { G.phase = 'play'; G.got = []; save(); draw(); step(); }
@@ -172,6 +172,7 @@ function legal(p) { const h = G.hands[p], s = ledSuit(); if (s === null) return 
 function winnerOf(trick) { const s = suit(trick[0].c); return trick.filter(t => suit(t.c) === s).sort((a, b) => rank(b.c) - rank(a.c))[0].p; }
 
 function play(p, c) {
+  const led = ledSuit(); if (led !== null && suit(c) !== led) { G.dry = G.dry || [[], [], [], []]; if (!G.dry[p].includes(led)) G.dry[p].push(led); }   // everyone sees who has run out of a suit
   G.hands[p] = G.hands[p].filter(x => x !== c);
   G.trick.push({ p, c }); G.played.push(c);
   G.turn = (p + 1) % 4;   // clockwise: you, then Lise on your left, Ginette across, Réjean on your right
@@ -218,33 +219,53 @@ function aiPass(h) {
   };
   return h.slice().sort((a, b) => score(b) - score(a)).slice(0, 3);
 }
-function aiPlay(p) {
-  const opts = legal(p), s = ledSuit(), qsOut = G.played.includes(QS);
-  const hi = a => a.reduce((x, y) => rank(y) > rank(x) ? y : x), lo = a => a.reduce((x, y) => rank(y) < rank(x) ? y : x);
-  if (s === null) {   // leading: a low card, not a dangerous spade, hearts last
-    let pool = opts.filter(c => !(suit(c) === 3 && rank(c) >= 10 && !qsOut));
-    const noHearts = pool.filter(c => suit(c) !== 2); if (noHearts.length) pool = noHearts;
-    if (!pool.length) pool = opts;
-    return lo(pool);
+// a quick, sensible choice: used to play out the imagined deals below
+function quick(h, trick, seen) {
+  const s = trick.length ? suit(trick[0].c) : -1, f = s < 0 ? h : h.filter(c => suit(c) === s), opts = f.length ? f : h, qsOut = !seen[QS] && !h.includes(QS);
+  if (opts.length === 1) return opts[0];
+  // how many cards of the same suit are still out below and above this one
+  const out = c => { let b = 0, a = 0; for (let r = 0; r < 13; r++) { const k = r * 4 + suit(c); if (!seen[k] && !h.includes(k)) r < rank(c) ? b++ : a++; } return [b, a]; };
+  const best = v => { let m = opts[0], mv = -1e9; for (const c of opts) { const w = v(c) + Math.random() * .8; if (w > mv) { mv = w; m = c; } } return m; };
+  if (s < 0) return best(c => { const [b, a] = out(c); if (c === QS) return -40; return (a ? 3 * a / (a + b) : a + b ? -4 : -7) - (suit(c) === 3 && rank(c) > 10 && qsOut ? 12 : 0) + (suit(c) === 3 && rank(c) < 10 && qsOut ? 1.5 : 0) - (suit(c) === 2 && b > a ? 3 : 0); });
+  if (f.length) {
+    const top = Math.max(...trick.filter(t => suit(t.c) === s).map(t => rank(t.c))), n = trick.reduce((k, t) => k + pts(t.c), 0), last = trick.length === 3;
+    return best(c => { const r = rank(c); if (r < top) return 30 + r + (c === QS ? 50 : 0); if (c === QS) return -60; if (last) return (n ? 0 : 25) + r; return (s === 3 && r > 10 && qsOut ? -20 : 0) - r; });
   }
-  const follow = opts.filter(c => suit(c) === s);
-  if (follow.length) {
-    const top = Math.max(...G.trick.filter(t => suit(t.c) === s).map(t => rank(t.c)));
-    const under = follow.filter(c => rank(c) < top);
-    if (s === 3 && under.includes(QS)) return QS;   // someone else is taking this spade trick: give them the queen
-    if (under.length) return hi(under);
-    const trickPts = G.trick.reduce((n, t) => n + pts(t.c), 0), last = G.trick.length === 3;
-    const safe = follow.filter(c => c !== QS);
-    if (last && trickPts === 0) return hi(safe.length ? safe : follow);
-    return lo(safe.length ? safe : follow);
-  }
-  // cannot follow: throw away the worst card
-  if (opts.includes(QS)) return QS;
-  if (!qsOut) { const big = opts.filter(c => suit(c) === 3 && rank(c) > 10); if (big.length) return hi(big); }
-  const hearts = opts.filter(c => suit(c) === 2); if (hearts.length) return hi(hearts);
-  return hi(opts);
+  return best(c => { if (c === QS) return 99; const [b, a] = out(c); return (suit(c) === 3 && rank(c) > 10 && qsOut ? 20 : 0) + (suit(c) === 2 ? 5 : 0) + (a + b ? 9 * b / (a + b) + rank(c) * .3 : -3); });
 }
-
+// deals the cards this player cannot see to the three others, respecting what the table has shown: suits they have run out of, and the three cards passed
+function imagine(p) {
+  const mine = G.hands[p], known = (G.gave && G.gave[p] || []).filter(c => !G.played.includes(c)), left = (p + 1) % 4, need = G.hands.map(h => h.length), dry = G.dry || [];
+  const hid = []; for (let c = 0; c < 52; c++) if (!mine.includes(c) && !G.played.includes(c) && !known.includes(c)) hid.push(c);
+  const others = [0, 1, 2, 3].filter(q => q !== p), can = (q, c) => !(dry[q] || []).includes(suit(c));
+  for (let t = 0; t < 12; t++) {
+    const hs = [[], [], [], []]; hs[p] = mine.slice(); hs[left] = known.slice(); let ok = true;
+    const w = {}; for (const c of hid) w[c] = others.filter(q => can(q, c)).length + Math.random() * .9;
+    for (const c of hid.slice().sort((a, b) => w[a] - w[b])) {
+      let q = others.filter(q => hs[q].length < need[q] && (t > 10 || can(q, c))); if (!q.length) { ok = false; break; }
+      let z = Math.random() * q.reduce((n, x) => n + need[x] - hs[x].length, 0), k = q[0]; for (const x of q) { k = x; z -= need[x] - hs[x].length; if (z < 0) break; } hs[k].push(c);
+    }
+    if (ok) return hs;
+  }
+  return null;
+}
+function playOut(p, c, deal) {   // the points this player ends the round with, compared with the others
+  const hs = deal.map(h => h.slice()), got = G.taken.slice(), seen = new Uint8Array(52); G.played.forEach(x => { seen[x] = 1; }); let tr = G.trick.slice(), q = p, next = c;
+  while (true) {
+    const d = next == null ? quick(hs[q], tr, seen) : next; next = null; hs[q].splice(hs[q].indexOf(d), 1); seen[d] = 1; tr.push({ p: q, c: d }); q = (q + 1) % 4;
+    if (tr.length === 4) { q = winnerOf(tr); for (const t of tr) got[q] += pts(t.c); tr = []; if (!hs[q].length) break; }
+  }
+  const moon = got.indexOf(26); if (moon >= 0) return moon === p ? -9 : 26;
+  return got[p] - (got[0] + got[1] + got[2] + got[3] - got[p]) / 9;
+}
+// tries every allowed card in many imagined deals and keeps the one that costs least
+function aiPlay(p, most = 90, ms = 260) {
+  const opts = legal(p); if (opts.length === 1) return opts[0];
+  const sum = opts.map(() => 0), t0 = Date.now(); let n = 0;
+  while (n < most && (n < 6 || Date.now() - t0 < ms)) { const d = imagine(p); if (!d) break; opts.forEach((c, i) => { sum[i] += playOut(p, c, d); }); n++; }
+  if (!n) { const seen = new Uint8Array(52); G.played.forEach(x => { seen[x] = 1; }); return quick(G.hands[p], G.trick, seen); }
+  return opts[sum.indexOf(Math.min(...sum))];
+}
 // drawing
 function cardHTML(c, attrs, extra) {
   const r = RK[rank(c)], s = SU[suit(c)], face = rank(c) >= 9 && rank(c) <= 11;
