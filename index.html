@@ -57,7 +57,7 @@ body{font-size:19px;line-height:1.45;overflow:hidden}
   <div id="cabs"></div>
   <div class="opts"><button id="lang"></button><button id="skin"></button><button id="easy"></button></div>
   <p id="inst" hidden></p>
-  <p class="ver" id="ver">Version 2026-12-21.4825</p>
+  <p class="ver" id="ver">Version 2026-12-22.4827</p>
 </main>
 <section id="room" hidden>
   <header><button id="out"></button><b id="name"></b><button id="how"></button></header>
@@ -105,16 +105,18 @@ const RULES = {
     'Votre crapette est la grosse pile à gauche. On voit seulement la carte du dessus.',
     'Au milieu, les piles montent de l’as au roi, peu importe la sorte. Sous chaque pile, on voit la carte qu’il faut. Un as commence une nouvelle pile.',
     'Touchez une carte pour la jouer au milieu : celle de votre crapette d’abord, puis votre main ou le dessus de vos quatre piles.',
+    'Si une carte de votre main peut aussi aller sur une de vos piles, elle se lève et le jeu attend. Touchez-la encore pour la jouer au milieu, ou touchez la pile de votre choix.',
     'Jouez des suites pour arriver à votre crapette. Exemple : pour un valet, montez jusqu’au 10 avec votre main et vos quatre piles, où toutes les cartes restent visibles.',
-    'Si rien ne va, défaussez pour finir votre tour : touchez une carte de votre main, puis une de vos quatre piles.',
+    'Si rien ne va, discartez pour finir votre tour : touchez une carte de votre main, puis une de vos quatre piles.',
     'Sur vos quatre piles, on met la même carte ou une carte juste en dessous. Exemple : un 8 ou un 7 sur un 8. Une pile vide prend tout.',
     'Vous pouvez aussi ne rien jouer : touchez Passer. Si vous ne pouvez pas jouer du tout, Paddy continue jusqu’à ce que vous puissiez.',
-    'Au début de votre tour, vous pigez pour avoir 5 cartes. Si vous videz votre main, vous rejouez, même en défaussant.',
+    'Au début de votre tour, vous pigez pour avoir 5 cartes. Si vous videz votre main, vous rejouez, même en discartant.',
     'Un joker remplace n’importe quelle carte. Touchez-le, puis touchez une pile du milieu. Ceux de votre crapette sont mis de côté pour plus tard.']]
     : ['Empty your crapette and your hand before Paddy does.', [
     'Your crapette is the big pile on the left. Only its top card shows.',
     'In the middle, piles go up from ace to king, whatever the suit. Under each pile you see the card it needs. An ace starts a new pile.',
     'Tap a card to play it in the middle: your crapette first, then your hand or the top of your four piles.',
+    'If a card in your hand could also go on one of your piles, it lifts and the game waits. Tap it again to play it in the middle, or tap the pile you want.',
     'Play runs to reach your crapette card. Example: for a jack, build up to 10 from your hand and your four piles, where every card stays visible.',
     'If nothing goes, discard to end your turn: tap a card in your hand, then one of your four piles.',
     'Your four piles take the same card or the one just below. Example: an 8 or a 7 on an 8. An empty pile takes anything.',
