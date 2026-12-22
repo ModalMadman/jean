@@ -98,28 +98,99 @@ function lacks(s, k, withHand) {
 }
 const DANGER = [95, 30, 11, 4, 1], HOPE = [0, 14, 7, 3, 1];
 function worth(s, me) { const p = s.p[me], d = lacks(s, 1 - me, false), o = lacks(s, me, true); return -(DANGER[d] || 0) + (HOPE[o] || 0) + 5 * (HAND - p.hand.length) + 11 * (p.jok.length + p.hand.filter(joker).length) + 4 * p.dis.filter(x => !x.length).length; }
-function best(s0, must) {
+// The crapette always comes first: the shortest way to play its top card this turn, using as few jokers as possible. Gives the first move, or null when there is no way.
+function toCrapette(s0) {
+  if (!s0.p[s0.turn].cr.length) return null;
+  const me = s0.turn, seen = new Set(), rows = [[{ s: s0, f: null }]]; let nodes = 0;   // rows[cost]: a card costs 1, a joker 40
+  for (let cost = 0; cost < rows.length; cost++) for (const { s, f } of rows[cost] || []) {
+    const key = JSON.stringify([s.mid.map(x => x.length).sort(), s.p[me].hand.slice().sort(), s.p[me].dis.map(x => x.length), s.p[me].jok.length]);
+    if (seen.has(key)) continue; seen.add(key); if (++nodes > 2500) return null;
+    let win = null, low = 1e9;
+    for (const b of mids(s)) if (can(s, { t: 'cr' }, b)) { const n = clone(s); play(n, { t: 'cr' }, b); const d = DANGER[lacks(n, 1 - me, false)] || 0; if (d < low) { low = d; win = f || [{ t: 'cr' }, b]; } }
+    if (win) return win;
+    for (const m of plays(s)) { const c = cost + (joker(cardOf(s, m[0])) ? 40 : 1), n = clone(s); play(n, ...m); (rows[c] = rows[c] || []).push({ s: n, f: f || m }); }
+  }
+  return null;
+}
+// ---------- looking ahead ----------
+// Plays an imagined game a few turns further, quickly: crapette first, then safe cards to the middle, then a tidy discard. It changes the state it is given.
+function ahead(s, k, turns, again) {
+  const cnt = [s.p[0].cr.length, s.p[1].cr.length]; let idle = 0;
+  const draw5 = p => { while (p.hand.length < HAND) { if (!s.pige.length) { if (!s.done.length) return; s.pige = shuffle(s.done); s.done = []; } p.hand.push(s.pige.pop()); } };
+  const put = (i, c) => { const m = s.mid[i] || (s.mid[i] = []); m.push(c); if (m.length === 13) { s.done.push(...m); s.mid.splice(i, 1); } };
+  for (let t = 0; t < turns; t++, k = 1 - k) {
+    const p = s.p[k], o = s.p[1 - k]; let moved = false, thrown = false; if (!(again && !t && p.hand.length)) draw5(p);
+    for (let guard = 0; guard < 60; guard++) {
+      if (!p.hand.length) { if (!p.cr.length) return { win: k, cnt }; draw5(p); if (!p.hand.length) break; }
+      // the cheapest run up to the crapette card
+      let plan = null, cost = 99;
+      if (p.cr.length) { const need = rank(top(p.cr));
+        for (let i = 0; i <= s.mid.length; i++) { let n = i < s.mid.length ? s.mid[i].length : 0; if (n > need) continue;
+          const at = p.dis.map(x => x.length), h = p.hand.slice(); let j = p.jok.length, c = 0, steps = [];
+          for (; n < need; n++) { const q = at.findIndex((l, d) => l && rank(p.dis[d][l - 1]) === n); if (q >= 0) { at[q]--; steps.push(-1 - q); c++; continue; }
+            let g = h.findIndex(x => !joker(x) && rank(x) === n); if (g < 0) { if (j) { j--; steps.push(-9); c += 40; continue; } g = h.findIndex(joker); if (g < 0) break; c += 40; } steps.push(h.splice(g, 1)[0]); c++; }
+          if (n === need && c < cost) { cost = c; plan = [i, steps]; } } }
+      if (plan) { moved = true; const i = plan[0]; for (const x of plan[1]) { let c = x; if (x === -9) c = p.jok.pop(); else if (x < 0) c = p.dis[-1 - x].pop(); else p.hand.splice(p.hand.indexOf(x), 1); put(i, c); }
+        put(i, p.cr.pop()); flipJokers(p); if (!p.cr.length && !p.hand.length) return { win: k, cnt }; continue; }
+      // a card to the middle, unless it brings the other crapette closer
+      const goal = o.cr.length ? rank(top(o.cr)) : -9; let done = false;
+      for (let i = 0; i <= s.mid.length && !done; i++) { const n = i < s.mid.length ? s.mid[i].length : 0; if (p.cr.length && n < goal && goal - n < 4 && i < s.mid.length) continue; if (n === 0 && i === s.mid.length && goal === 1) continue;
+        const g = p.hand.findIndex(x => !joker(x) && rank(x) === n), q = p.dis.findIndex(x => x.length === 1 && rank(x[0]) === n);
+        if (g >= 0) { put(i, p.hand.splice(g, 1)[0]); done = true; } else if (q >= 0) { put(i, p.dis[q].pop()); done = true; } }
+      if (done) { moved = true; if (!p.cr.length && !p.hand.length) return { win: k, cnt }; continue; }
+      let bv = -1, bc = 0, bd = 0;
+      for (const c of p.hand) if (!joker(c)) for (let d = 0; d < 4; d++) { const e = top(p.dis[d]), v = e == null ? 20 + rank(c) : rank(e) === rank(c) ? 60 : rank(e) === rank(c) + 1 ? 50 + rank(c) * .1 : -1; if (v > bv) { bv = v; bc = c; bd = d; } }
+      if (bv < 0) break;
+      p.hand.splice(p.hand.indexOf(bc), 1); p.dis[bd].push(bc); moved = true; if (p.hand.length) { thrown = true; break; } if (!p.cr.length) return { win: k, cnt };
+    }
+    idle = moved ? 0 : idle + 1; if (idle > 1) break;
+  }
+  return { win: -1, cnt };
+}
+const TURNS = 3, PRIOR = 15;
+// Compares whole turns by playing each one on with many imagined deals. The hidden cards are mixed again every time: Paddy never uses where they really are.
+function foresee(s0, plans, most, ms) {
+  const me = s0.turn, you = 1 - me, A = [...s0.p[you].hand, ...s0.pige], B = [...s0.p[0].cr.slice(0, -1), ...s0.p[1].cr.slice(0, -1)], hid = s0.p.map(p => Math.max(0, p.cr.length - 1)), sum = plans.map(() => 0), t0 = Date.now();
+  let n = 0;
+  while (n < most && (n < 8 || Date.now() - t0 < ms)) {
+    const a = shuffle(A.slice()), b = shuffle(B.slice()), h = s0.p[you].hand.length;
+    plans.forEach((q, i) => {
+      const e = q.end, s = { mid: e.mid.map(x => x.slice()), done: [...s0.done, ...e.done], pige: a.slice(h), p: e.p.map((p, k) => ({ hand: k === you ? a.slice(0, h) : p.hand.slice(), jok: p.jok.slice(), dis: p.dis.map(x => x.slice()), cr: p.cr.length ? [...(k ? b.slice(hid[0]) : b.slice(0, hid[0])), top(p.cr)] : [] })) };
+      const c0 = s.p.map(p => p.cr.length), o = ahead(s, q.again ? me : you, TURNS + (q.again ? 1 : 0), q.again);
+      sum[i] += o.win === me ? 14 : o.win === you ? -14 : (c0[me] - s.p[me].cr.length) - (c0[you] - s.p[you].cr.length) + .8 * (s.p[me].jok.length - s.p[you].jok.length);
+    });
+    n++;
+  }
+  return sum.map(x => x / n);
+}
+function best(s0, must, most = 160, ms = 550) {
   const me = s0.turn, slim = clone({ turn: me, mid: s0.mid, done: [], pige: [], p: s0.p.map(p => ({ cr: p.cr.length > 1 ? [-1, top(p.cr)] : p.cr, hand: p.hand, jok: p.jok, dis: p.dis })) });
+  const first1 = toCrapette(slim); if (first1) return first1;
   let top1 = null, topV = -1e9, seen = new Set(), nodes = 0;
-  const offer = (v, first) => { if (first && v > topV) { topV = v; top1 = first; } };
-  if (!must) { topV = worth(slim, me); }   // playing nothing
+  const plans = [], offer = (v, first, end, again) => { if (first && v > topV) { topV = v; top1 = first; } if (end) plans.push({ v, first, end, again }); };
+  if (!must) { topV = worth(slim, me); plans.push({ v: topV, first: null, end: slim }); }   // playing nothing
   (function look(s, first, depth) {
     if (++nodes > 1500) return;
     // stop here with a discard: same card first, then one below, an empty pile last
-    for (const m of throws(s)) { const c = m[0].c, e = top(s.p[me].dis[m[1].i]), n = clone(s), r = play(n, ...m); offer((r === 'win' ? 1000 : r === 'again' ? 22 - (DANGER[lacks(n, 1 - me, false)] || 0) * .6 : worth(n, me)) + (e == null ? rank(c) * .25 : rank(e) === rank(c) ? 3 : 2) + rank(c) * .05, first || m); }
-    if (first) offer(worth(s, me), first);   // or stop without discarding
+    for (const m of throws(s)) { const c = m[0].c, e = top(s.p[me].dis[m[1].i]), n = clone(s), r = play(n, ...m); offer((r === 'win' ? 1000 : r === 'again' ? 22 - (DANGER[lacks(n, 1 - me, false)] || 0) * .6 : worth(n, me)) + (e == null ? rank(c) * .25 : rank(e) === rank(c) ? 3 : 2) + rank(c) * .05, first || m, n, r === 'again'); }
+    if (first) offer(worth(s, me), first, s);   // or stop without discarding
     if (depth > 12) return;
     for (const m of plays(s)) {
       const n = clone(s), jk = joker(cardOf(s, m[0])), r = play(n, ...m), f = first || m, risk = DANGER[lacks(n, 1 - me, false)] || 0;
       if (r === 'win') { offer(1000, f); continue; }
       // a crapette card gone or a hand of new cards: what comes next is unknown, so judge it here
       if (m[0].t === 'cr') { offer(100 - risk * .55 + 11 * (n.p[me].jok.length + n.p[me].hand.filter(joker).length) + 3 * (HAND - n.p[me].hand.length) - depth * .1, f); continue; }
-      if (r === 'again') { offer(26 - risk * .6 + 11 * n.p[me].jok.length, f); continue; }
+      if (r === 'again') { offer(26 - risk * .6 + 11 * n.p[me].jok.length, f, n, true); continue; }
       const key = JSON.stringify([n.mid.map(x => x.length).sort(), n.p[me].hand.slice().sort(), n.p[me].dis.map(x => x.length), n.p[me].jok.length]);
       if (seen.has(key)) continue; seen.add(key); look(n, f, depth + 1);
     }
   })(slim, null, 0);
-  return top1;
+  if (topV > 900 || !most) return top1;
+  // the most promising turns, one for each different table they leave behind
+  const kept = [], known = new Set();
+  for (const q of plans.sort((a, b) => b.v - a.v)) { const key = JSON.stringify([q.end.mid.map(x => x.length).sort(), q.end.p[me].hand.map(c => joker(c) ? 99 : rank(c)).sort(), q.end.p[me].dis.map(x => x.map(rank).join()).sort(), q.end.p[me].jok.length]); if (known.has(key)) continue; known.add(key); kept.push(q); if (kept.length === 9) break; }
+  if (kept.length < 2) return kept.length ? kept[0].first : top1;
+  const val = foresee(s0, kept, most, ms).map((x, i) => x + kept[i].v / PRIOR); return kept[val.indexOf(Math.max(...val))].first;
 }
 
 // ---------- drawing ----------
@@ -184,7 +255,7 @@ function act(a, b, from) {
   }, GLIDE + 60);
 }
 function pass() { S.turn = 1 - S.turn; begin(); }
-function paddy() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, 950); }
+function paddy() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, 700); }
 function finish(p) { S.over = true; busy = false; draw(); save(); p < 0 ? show(T.block, T.blockP, T.newg, T.close, start) : show(p ? T.lose : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
 function show(h, t, a, b, fa) { $('eh').textContent = h; $('ep').textContent = t; $('e1').textContent = a; $('e2').textContent = b; $('e1').onclick = () => { $('end').classList.remove('on'); fa && fa(); }; $('e2').onclick = () => $('end').classList.remove('on'); $('end').classList.add('on'); }
 function start() { clearTimeout(tick); S = deal(); begin(); }

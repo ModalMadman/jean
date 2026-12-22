@@ -94,7 +94,7 @@ function build() { $('felt').innerHTML = ''; els = S.t.map((p, i) => { const e =
 let bw = 0, bh = 0, bd = 0;
 function place() {
   const W = $('felt').clientWidth, H = $('felt').clientHeight, xs = S.t.map(p => p[0]), ys = S.t.map(p => p[1]), zs = Math.max(...S.t.map(p => p[2])), x0 = Math.min(...xs), y0 = Math.min(...ys), nx = (Math.max(...xs) - x0) / 2 + 1, ny = (Math.max(...ys) - y0) / 2 + 1;
-  bw = Math.min(118, (W - 16) / (nx + .1 * (zs + 1)), (H - 18) / (ny * 1.32 + .1 * (zs + 1))); bh = bw * 1.32; bd = bw * .1;
+  bw = Math.min(170, (W - 16) / (nx + .1 * (zs + 1)), (H - 18) / (ny * 1.32 + .1 * (zs + 1))); bh = bw * 1.32; bd = bw * .1;
   const ox = (W - nx * bw - bd) / 2 + zs * bd / 2, oy = (H - ny * bh - bd) / 2 + zs * bd / 2; $('felt').style.setProperty('--d', bd + 'px');
   S.t.forEach(([x, y, z], i) => { const l = ox + (x - x0) / 2 * bw - z * bd, t = oy + (y - y0) / 2 * bh - z * bd; Object.assign(els[i].style, { left: l + 'px', top: t + 'px', width: bw - 1.5 + 'px', height: bh - 1.5 + 'px', zIndex: z * 1000 + (y - y0) * 20 + (x - x0) }); els[i].c = [l + bw / 2, t + bh / 2]; });
 }

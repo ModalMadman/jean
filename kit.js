@@ -72,5 +72,6 @@ if (easy) {
   document.addEventListener('pointercancel', e => { if (d && e.pointerId === d.id) d = null; }, true);
   document.addEventListener('click', e => { if (e.isTrusted && e.detail && Date.now() - sup < 700 && !e.target.closest?.(SKIP)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
-window.KIT = { lang, get, easy };
+const name = () => get('player-name', '').replace(/[<>&"]/g, '').trim().slice(0, 14);   // the player's name, chosen in the arcade's bar
+window.KIT = { lang, get, easy, name };
 }

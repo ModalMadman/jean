@@ -290,7 +290,7 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     var ch = (h - pad - (S.rows - 1) * 2) / S.rows;
     // If fitting the whole chart on screen makes cells too small to press reliably, keep them big and let the chart scroll.
     var fit = Math.floor(Math.min(cw, ch)), cell, scroll = false;
-    if (fit >= 34) cell = Math.min(EASY ? 70 : 46, fit);
+    if (fit >= 34) cell = Math.min(innerWidth < 700 ? (EASY ? 70 : 46) : 118, fit);
     else { cell = Math.max(30, Math.min(46, Math.floor(cw))); scroll = true; }
     boardEl.classList.toggle('scroll', scroll);
     boardEl.style.setProperty('--cell', cell + 'px');

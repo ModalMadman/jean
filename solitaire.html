@@ -65,12 +65,13 @@ const save = () => { try { localStorage.setItem('solitaire-game', JSON.stringify
 const time = () => Math.floor(S.secs / 60) + ':' + String(S.secs % 60).padStart(2, '0'), stats = () => { $('stats').textContent = T.st(S.moves, time()); };
 
 function draw() {
-  const gap = Math.min(16, Math.max(5, innerWidth * .014)), base = Math.min(132, (Math.min(innerWidth, 1180) - 26 - 6 * gap) / 7), H = innerHeight - $('table').getBoundingClientRect().top - 46 - gap * 1.8;
-  const need = Math.max(...S.cols.map(q => q.d.length * .2 + Math.max(0, q.u.length - 1) * .47)), cw = Math.max(40, Math.min(base, H / (2.8 + need)));
+  const gap = Math.min(16, Math.max(5, innerWidth * .014)), base = Math.min(172, (innerWidth - 26 - 6 * gap) / 7), H = innerHeight - $('table').getBoundingClientRect().top - 46 - gap * 1.8;
+  const need = Math.max(...S.cols.map(q => q.d.length * .2 + Math.max(0, q.u.length - 1) * .47)), cw = Math.max(40, Math.min(base, H / (2.8 + Math.max(need, 1.9)))),
+    fan = Math.max(.47, Math.min(.62, ...S.cols.filter(q => q.u.length > 1).map(q => (H / cw - 2.8 - q.d.length * .2) / (q.u.length - 1))));   // tall screens spread the cards out more
   $('table').style.setProperty('--cw', cw + 'px');
   $('top').innerHTML = `<div class="slot st" data-t="stock" data-i="0">${S.stock.length ? back('data-t="stock" data-i="0"') + `<span class="num">${S.stock.length}</span>` : S.waste.length ? '\u21BB' : ''}</div><div class="slot" data-t="waste" data-i="0">${S.waste.slice(-2).map(c => html(c, 'data-t="waste" data-i="0"')).join('')}</div><span></span>`
     + S.found.map((n, i) => `<div class="slot" data-t="found" data-i="${i}">${n > 1 ? html(i + 4 * (n - 2), `data-t="found" data-i="${i}"`) : ''}${n ? html(i + 4 * (n - 1), `data-t="found" data-i="${i}"`) : SU[i]}</div>`).join('');
-  $('cols').innerHTML = S.cols.map((q, i) => { let y = 0; const h = q.d.map(() => { const e = back(`data-t="col" data-i="${i}" style="top:${y}px"`); y += cw * .2; return e; }).join('') + q.u.map((c, k) => { const e = html(c, `data-t="col" data-i="${i}" data-k="${k}" style="top:${y}px"`); y += cw * .47; return e; }).join(''); return `<div class="col" data-t="col" data-i="${i}" style="height:${y + cw}px">${h}</div>`; }).join('');
+  $('cols').innerHTML = S.cols.map((q, i) => { let y = 0; const h = q.d.map(() => { const e = back(`data-t="col" data-i="${i}" style="top:${y}px"`); y += cw * .2; return e; }).join('') + q.u.map((c, k) => { const e = html(c, `data-t="col" data-i="${i}" data-k="${k}" style="top:${y}px"`); y += cw * fan; return e; }).join(''); return `<div class="col" data-t="col" data-i="${i}" style="height:${y + cw}px">${h}</div>`; }).join('');
   $('undo').disabled = !hist.length || busy; stats();
 }
 const safe = c => { const r = rank(c); if (S.found[suit(c)] !== r) return false; return r <= 1 || (red(c) ? [0, 3] : [1, 2]).every(s => S.found[s] >= r); };
