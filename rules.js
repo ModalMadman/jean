@@ -80,7 +80,7 @@ const RULES = {
     'You can take a tile if nothing sits on top of it and its left or right side is open.',
     'Light tiles can be taken. Grey tiles are blocked for now.',
     'Hint shows a pair. Undo puts the last pair back.',
-    'New game gives a choice: Easy has big tiles and you never get stuck.',
+    'Change size gives a choice of three. Each size keeps its own game. In Easy the tiles are big and you never get stuck.',
     'If no pairs are left, the game offers to shuffle the tiles.']],
   nonograms: fr ? ['Noircissez les bonnes cases pour faire apparaître un dessin caché.', [
     'Les chiffres disent combien de cases noires se suivent dans la rangée ou la colonne, dans l’ordre.',
@@ -193,7 +193,7 @@ const P = {
     'Tu peux prendre une tuile si y a rien dessus pis si son côté gauche ou son côté droit est libre.',
     'Les tuiles pâles, tu peux les prendre. Les grises sont pognées pour tout de suite.',
     '« Aide-moi » te montre une paire. « Annule » remet la dernière paire.',
-    '« Recommence » te donne le choix : dans Facile, les tuiles sont grosses pis tu restes jamais pognée.',
+    '« Change la grandeur » te donne trois choix. Chaque grandeur garde sa partie. Dans Facile, les tuiles sont grosses pis tu restes jamais pognée.',
     'Si y reste pus de paire, le jeu t’offre de brasser les tuiles.']],
   nonograms: ['Mammy, noircis les bonnes cases pour faire sortir un dessin caché.', [
     'Les chiffres disent combien de cases noires se suivent dans la rangée ou la colonne, dans l’ordre.',
@@ -223,9 +223,36 @@ const P = {
     'Deux tuiles pareilles qui se touchent se collent : 2 pis 2 font 4, 4 pis 4 font 8.',
     'Une nouvelle tuile arrive après chaque coup.',
     'Un truc : garde ta plus grosse tuile dans un coin.',
-    'La partie finit quand y a pus rien qui bouge. « Annule » défait un coup.']]
+    'La partie finit quand y a pus rien qui bouge. « Annule » défait un coup.']],
+  sudoku: ['Mammy, remplis la grille avec les chiffres de 1 à 9.', [
+    'Dans chaque rangée, chaque colonne pis chaque carré de 9 cases, chaque chiffre va juste une fois.',
+    'Pèse sur une case, pis sur un chiffre à côté de la grille.',
+    'Pèse sur « Efface » pour vider la case. Les chiffres du départ bougent pas.',
+    'Si un chiffre est là deux fois, les deux deviennent rouges.',
+    '« Aide-moi » remplit une case, ou te montre un chiffre qui va pas là.',
+    '« Annule » défait ton dernier coup. « Recommence » te laisse choisir Facile, Moyen ou Difficile.']],
+  'mots-caches': ['Mammy, trouve les mots cachés dans la grille.', [
+    'Pèse sur la première lettre d’un mot, pis sur sa dernière lettre. Le mot se fait encercler.',
+    'La liste des mots est à côté de la grille. Ceux que t’as trouvés sont barrés.',
+    'Dans Facile, les mots vont vers la droite ou vers le bas. Dans Moyen pis Difficile, y vont en travers aussi.',
+    '« Aide-moi » fait clignoter la première lettre d’un mot.',
+    '« Recommence » te laisse choisir la grandeur.']],
+  'mot-a-mot': ['Mammy, fais des mots avec tes lettres, pis fais plus de points que Lise.', [
+    'Pèse sur une de tes lettres, pis sur une case du jeu. Pèse sur une lettre que tu viens de mettre pour la reprendre.',
+    'Le premier mot passe par l’étoile du milieu. Les autres doivent toucher un mot déjà là.',
+    'Tes lettres vont toutes dans la même rangée ou la même colonne. Tous les mots que ça fait doivent être bons.',
+    'Le jeu te dit combien de points ça donne. Quand t’es contente, pèse sur « Joue ».',
+    'Chaque lettre a ses points. « Lettre » pis « mot » sur une case disent ce qui est doublé ou triplé. Toutes tes 7 lettres d’un coup : 40 points de plus.',
+    'La lettre avec une étoile remplace n’importe quelle lettre, mais a vaut zéro.',
+    'Si le jeu connaît pas ton mot, tu peux y dire que c’est un vrai mot. Y te croit.',
+    '« Aide-moi » place un mot pour toi. « Annule » reprend ta dernière lettre. « Change tes lettres » t’en donne des nouvelles, mais tu passes ton tour.']]
 };
 const PJ = ['Pèse sur une image, pis sur le nombre de morceaux. « Prends ton casse-tête en photo » ouvre ton appareil photo ; « Efface », en dessous d’une de tes photos, l’enlève du jeu.', 'Les morceaux sont en bas ou à côté de l’image. Les flèches jaunes t’en montrent d’autres.', 'Pèse sur un morceau : y devient jaune autour. Pèse après ça sur sa place dans l’image pâle.', 'Si c’est la bonne place, y reste là. Sinon, y branle pis y revient : pèse sur une autre place, y est encore choisi.', '« Aide-moi » te montre un morceau pis sa place. « Bords » montre juste les morceaux du tour.', 'Ton casse-tête est gardé. Tu peux le continuer une autre journée.'];
+Object.assign(RULES, {
+  sudoku: ['Fill the grid with the digits 1 to 9.', ['Each row, each column and each box of 9 squares holds every digit once.', 'Press a square, then a digit beside the grid.', 'Press Erase to empty the square. The digits given at the start do not move.', 'If a digit is there twice, both turn red.', 'Help me fills one square, or shows a digit that is wrong.', 'Undo takes back your last move. New game lets you choose Easy, Medium or Hard.']],
+  'mots-caches': ['Find the words hidden in the grid.', ['Press the first letter of a word, then its last letter.', 'The list of words is beside the grid. The ones you have found are struck out.', 'In Easy, words run to the right or down. In Medium and Hard they run slantwise too.', 'Help me makes the first letter of a word blink.', 'New game lets you choose the size.']],
+  'mot-a-mot': ['Make words with your letters and score more than Lise. The words are French.', ['Press one of your letters, then a square. Press a letter you have just placed to take it back.', 'The first word crosses the star in the middle. The others must touch a word already there.', 'Your letters all go in one row or one column, and every word they make must be good.', 'The game tells you the points. When you are happy, press Play.', 'Using all 7 letters at once gives 40 points more.', 'The letter with a star stands for any letter, but is worth nothing.', 'If the game does not know your word, you can tell it that it is a real one.', 'Help me places a word for you. Undo takes back your last letter. Change letters gives you new ones, but you miss your turn.']]
+});
 if (fr) { for (const k in P) { RULES[k][0] = P[k][0]; RULES[k][1] = P[k][1]; } EASY.jigsaw = PJ; delete EASY.nonograms; delete EASY.minesweeper; delete EASY.blockfall; }
 return { RULES, EASY };
 }

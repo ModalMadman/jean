@@ -22,17 +22,17 @@ header{width:100%;flex:none}
 @keyframes th{50%{background:#ffe680;outline-width:10px}}
 .box .lv{display:block;width:100%;min-height:68px;margin-bottom:12px;font-size:23px}.box .lv small{display:block;font-weight:500;font-size:17px;color:var(--dim)}
 </style>
-<header><span class="stat" id="stats" data-rail="info"></span><div class="btns"><button id="newg" data-rail="rare"></button><button id="undo" data-rail="often"></button><button id="hint" class="main" data-rail="often" data-rail-main data-rail-glow></button></div></header>
+<header><span class="stat" id="stats" data-rail="info"></span><div class="btns"><button id="size" data-rail="rare"></button><button id="newg" data-rail="rare"></button><button id="undo" data-rail="often"></button><button id="hint" class="main" data-rail="often" data-rail-main data-rail-glow></button></div></header>
 <main id="felt"></main>
 <div class="dlg" id="lev"><div class="box"><h2 id="lh"></h2><button class="lv" data-l="0"></button><button class="lv" data-l="1"></button><button class="lv" data-l="2"></button><div class="row"><button id="lx"></button></div></div></div>
 <div class="dlg" id="end"><div class="box"><h2 id="eh"></h2><p id="ep"></p><div class="row"><button class="go" id="e1"></button><button id="e2"></button></div></div></div>
 <script>
 {
 const $ = id => document.getElementById(id), fr = KIT.lang === 'fr', EASY = KIT.easy;
-const T = fr ? { undo: 'Annule', hint: 'Aide-moi', newg: 'Recommence', left: n => `${n} tuiles`, pick: 'Choisis la grandeur', lv: [['Facile', 'Grosses tuiles, tu restes jamais pognée'], ['Moyen', 'Environ 80 tuiles'], ['Classique', 'La tortue, 144 petites tuiles']], close: 'Ferme', cancel: 'Laisse faire', won: 'Bravo !', wonP: 'Toutes les tuiles sont parties.', stuck: 'T’es pognée', stuckP: 'Brasse les tuiles qui restent, ou annule quelques coups.', mix: 'Brasse les tuiles', onlyP: 'Annule quelques coups pis essaye autrement.', winds: 'ESON' }
-  : { undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', left: n => `${n} tiles`, pick: 'Which size?', lv: [['Easy', 'Big tiles, you never get stuck'], ['Medium', 'About 80 tiles'], ['Classic', 'The turtle, 144 small tiles']], close: 'Close', cancel: 'Cancel', won: 'Well done!', wonP: 'Every tile is gone.', stuck: 'No pairs left', stuckP: 'You can shuffle the tiles that are left, or undo a few moves.', mix: 'Shuffle', onlyP: 'Undo a few moves and try another way.', winds: 'ESWN' };
-$('undo').textContent = T.undo; $('hint').textContent = T.hint; $('newg').textContent = T.newg; $('lh').textContent = T.pick; $('lx').textContent = T.cancel;
-document.querySelectorAll('.lv').forEach((b, i) => { b.innerHTML = `${T.lv[i][0]}<small>${T.lv[i][1]}</small>`; b.onclick = () => { $('lev').classList.remove('on'); start(i); }; });
+const T = fr ? { undo: 'Annule', hint: 'Aide-moi', newg: 'Recommence', size: 'Change la grandeur', again: 'Une autre', go: k => `Partie commencée, reste ${k} tuiles`, left: n => `${n} tuiles`, pick: 'Choisis la grandeur', lv: [['Facile', 'Grosses tuiles, tu restes jamais pognée'], ['Moyen', 'Environ 80 tuiles'], ['Classique', 'La tortue, 144 petites tuiles']], close: 'Ferme', cancel: 'Laisse faire', won: 'Bravo !', wonP: 'Toutes les tuiles sont parties.', stuck: 'T’es pognée', stuckP: 'Brasse les tuiles qui restent, ou annule quelques coups.', mix: 'Brasse les tuiles', onlyP: 'Annule quelques coups pis essaye autrement.', winds: 'ESON' }
+  : { undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', size: 'Change size', again: 'Another', go: k => `Game under way, ${k} tiles left`, left: n => `${n} tiles`, pick: 'Which size?', lv: [['Easy', 'Big tiles, you never get stuck'], ['Medium', 'About 80 tiles'], ['Classic', 'The turtle, 144 small tiles']], close: 'Close', cancel: 'Cancel', won: 'Well done!', wonP: 'Every tile is gone.', stuck: 'No pairs left', stuckP: 'You can shuffle the tiles that are left, or undo a few moves.', mix: 'Shuffle', onlyP: 'Undo a few moves and try another way.', winds: 'ESWN' };
+$('undo').textContent = T.undo; $('hint').textContent = T.hint; $('newg').textContent = T.newg; $('size').textContent = T.size; $('lh').textContent = T.pick; $('lx').textContent = T.cancel;
+document.querySelectorAll('.lv').forEach((b, i) => { b.onclick = () => { $('lev').classList.remove('on'); resize(i); }; });
 
 // ---------- the drawings on the tiles ----------
 const R = '#c4001a', G = '#0f7a45', B = '#1450b0', K = '#111';
@@ -82,6 +82,10 @@ function lay(ts, ids, faces) {
 }
 
 let S = null, sel = -1, els = [], tapped = 0, busy = false;   // S: {l level, t [[x,y,z]], f faces, on [0/1], h moves}
+// each size keeps its own game, so changing size never loses anything
+const kept = l => { try { const g = JSON.parse(localStorage.getItem('mahjong-size-' + l)); return g && g.t && g.l === l && g.h.length && g.on.some(Boolean) ? g : null; } catch (e) { return null; } };
+function resize(l) { if (S && S.l === l && S.on.some(Boolean)) return; try { if (S) localStorage.setItem('mahjong-size-' + S.l, JSON.stringify(S)); } catch (e) {} const g = kept(l); if (!g) return start(l); S = g; sel = -1; build(); save(); check(); }
+function sizes() { $('end').classList.remove('on'); document.querySelectorAll('.lv').forEach((b, i) => { const g = S && S.l === i ? (S.h.length && S.on.some(Boolean) ? S : null) : kept(i); b.innerHTML = `${T.lv[i][0]}<small>${g ? T.go(g.on.filter(Boolean).length) : T.lv[i][1]}</small>`; b.classList.toggle('cur', !!S && S.l === i); }); $('lev').classList.add('on'); }
 const isOn = i => !!S.on[i], open = i => isOn(i) && free(S.t, i, isOn), save = () => { try { localStorage.setItem('mahjong-game', JSON.stringify(S)); } catch (e) {} };
 function start(l) {
   const t = SHAPES[l][Math.floor(Math.random() * SHAPES[l].length)], n = t.length / 2;
@@ -101,7 +105,7 @@ function place() {
 }
 function draw() {
   els.forEach((e, i) => { e.style.display = isOn(i) ? '' : 'none'; e.classList.toggle('shut', EASY && isOn(i) && !open(i)); e.classList.toggle('sel', i === sel); });
-  $('stats').textContent = T.left(S.on.filter(Boolean).length); $('undo').disabled = !S.h.length;
+  $('stats').textContent = T.left(S.on.filter(Boolean).length); $('undo').disabled = !S.h.length; $('newg').toggleAttribute('data-ask', !!S.h.length && S.on.some(Boolean));
 }
 const pairs = () => { const o = S.t.map((_, i) => i).filter(open), r = []; o.forEach((a, k) => o.slice(k + 1).forEach(b => { if (S.f[a] === S.f[b]) r.push([a, b]); })); return r; };
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, unhint = () => els.forEach(e => e.classList.remove('hint'));
@@ -121,22 +125,22 @@ $('felt').addEventListener('pointerdown', e => {
   const now = S; setTimeout(() => S === now && check(), 520);
 });
 function check() {
-  if (!S.on.some(Boolean)) return show(T.won, T.wonP, T.newg, T.close, () => $('lev').classList.add('on'));
+  if (!S.on.some(Boolean)) return show(T.won, T.wonP, T.again, T.size, () => start(S.l), sizes);
   if (pairs().length || $('end').classList.contains('on')) return;
   const ids = S.t.map((_, i) => i).filter(isOn), left = {}; ids.forEach(i => { left[S.f[i]] = (left[S.f[i]] || 0) + 1; });
   const o = lay(S.t, ids, Object.entries(left).flatMap(([f, n]) => Array(n / 2).fill(+f)));
   if (o && fr) KIT.pat('T’es pognée. Pèse sur Annule pour revenir en arrière, ou brasse les tuiles.', 'mj-stuck');
-  if (o) show(T.stuck, T.stuckP, T.mix, T.undo, () => { ids.forEach(i => { S.f[i] = o[i]; }); S.h = []; sel = -1; build(); save(); }, undo); else show(T.stuck, T.onlyP, T.undo, T.newg, undo, () => $('lev').classList.add('on'));
+  if (o) show(T.stuck, T.stuckP, T.mix, T.undo, () => { ids.forEach(i => { S.f[i] = o[i]; }); S.h = []; sel = -1; build(); save(); }, undo); else show(T.stuck, T.onlyP, T.undo, T.newg, undo, () => start(S.l));
 }
 function show(h, p, a, b, fa, fb) { $('eh').textContent = h; $('ep').textContent = p; $('e1').textContent = a; $('e2').textContent = b; $('e1').onclick = () => { $('end').classList.remove('on'); fa(); }; $('e2').onclick = () => { $('end').classList.remove('on'); fb && fb(); }; $('end').classList.add('on'); }
 function undo() { const m = S.h.pop(); if (!m) return; $('end').classList.remove('on'); unhint(); m.forEach(i => { S.on[i] = 1; els[i].getAnimations().forEach(a => a.finish()); els[i].classList.remove('sel'); }); sel = -1; draw(); save(); }
 $('undo').onclick = undo;
 $('hint').onclick = () => { unhint(); const p = pairs(); if (!p.length) return check(); sel = -1; draw(); p[Math.floor(Math.random() * p.length)].forEach(i => els[i].classList.add('hint')); };
-$('newg').onclick = () => { $('end').classList.remove('on'); $('lev').classList.add('on'); }; $('lx').onclick = () => $('lev').classList.remove('on');
+$('newg').onclick = () => { $('end').classList.remove('on'); start(S.l); }; $('size').onclick = sizes; $('lx').onclick = () => $('lev').classList.remove('on');
 let rt; const re = () => { clearTimeout(rt); rt = setTimeout(() => S && place(), 80); }; addEventListener('resize', re); new ResizeObserver(re).observe($('felt'));
 if (location.hash === '#test') window.X = { get S() { return S; }, pairs, open, start, els: () => els.map(e => e.c), lay, free, SHAPES, size: () => [bw, bh], get sel() { return sel; } };
 try { S = JSON.parse(localStorage.getItem('mahjong-game')); } catch (e) {}
-if (S && S.t && S.on.some(Boolean)) { build(); check(); } else start(0);
+if (S && S.t && S.on.some(Boolean)) { build(); check(); } else start(S && SHAPES[S.l] ? S.l : 0);
 }
 </script>
 <style>
@@ -146,6 +150,7 @@ html.railed #felt{border-top:0;isolation:isolate}
 html.railed .box{max-width:440px;max-height:100%;overflow:auto}
 html.railed .box .row{gap:16px;flex-direction:column}
 html.railed .box button{min-height:68px;font-size:22px;touch-action:none}
+html.railed .box .lv.cur,html.railed .box .lv.cur small{color:#111}html.railed .box .lv.cur{background:#ffcc00;border-color:#ffcc00}
 html.railed .box .lv{margin-bottom:14px;font-size:24px}
 html.railed .box .row button{border-radius:34px}
 /* phone on its side: very little height, so the dialogs lie flat */

@@ -1,13 +1,17 @@
 /* Shared by every game: the look (day or night), the language, and French words for the games written in English. */
 {
+// whose arcade this is. The two arcades are the same package; only this line, and the names in the words, differ.
+const WHO = {"id":"jean","call":"mammy","hand":"left","store":"","mot":false};
+// both arcades live at the same address, so the second one keeps its saved games under its own names
+if (WHO.store) { const P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem; P.getItem = function (k) { return g.call(this, WHO.store + k); }; P.setItem = function (k, v) { s.call(this, WHO.store + k, v); }; P.removeItem = function (k) { r.call(this, WHO.store + k); }; }
 const get = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
 // French unless someone has chosen English with the button in the menu
 const lang = get('lang-chosen', '') && get('dame-lang', '') === 'en' ? 'en' : 'fr';
 try { localStorage.setItem('dame-lang', lang); } catch (e) {}
 document.documentElement.lang = lang;
 document.documentElement.dataset.skin = get('freecell-skin', 'auto');
-// the hand she plays with: left unless the switch in Réglages says right. Every game follows it.
-const hand = () => get('hand', 'left') === 'right' ? 'right' : 'left';
+// the hand she plays with: her own to begin with (see WHO), then the switch in Réglages. Every game follows it.
+const hand = () => get('hand', WHO.hand) === 'right' ? 'right' : 'left';
 document.documentElement.dataset.hand = hand();
 addEventListener('kit-hand', () => { document.documentElement.dataset.hand = hand(); dispatchEvent(new Event('resize')); });
 // inside the arcade, the buttons marked data-rail are shown by the arcade itself, beside the game: the game hides its own
@@ -91,5 +95,5 @@ if (railed) { let lastP = 0; const mark = () => { lastP = Date.now(); }; documen
 // Pat says something in his place beside the game. With a key, he says it only once on this device.
 const pat = (text, key) => { try { return !!parent.PAT && parent.PAT.say(text, key); } catch (e) { return false; } };
 const name = () => get('player-name', '').replace(/[<>&"]/g, '').trim().slice(0, 14);   // the player's name, chosen in the arcade's bar
-window.KIT = { lang, get, easy, name, railed, pat, press: go, get hand() { return hand(); } };
+window.KIT = { who: WHO, lang, get, easy, name, railed, pat, press: go, get hand() { return hand(); } };
 }
