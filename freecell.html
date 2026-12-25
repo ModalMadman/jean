@@ -31,16 +31,18 @@ h1{margin:0 6px 0 0;font:700 22px/1 var(--num);letter-spacing:.12em;text-transfo
 .btns button:disabled{opacity:.35;cursor:default}
 #undo{min-width:150px;border:0;background:var(--acc);color:var(--onacc);font-weight:700;font-size:21px;border-radius:26px;box-shadow:0 3px 10px var(--shade)}
 #undo:hover:not(:disabled){background:var(--acc);color:var(--onacc);filter:brightness(1.08)}
+/* inside the arcade the buttons are in its rail, so the table takes the whole frame */
+.railed header{display:none}.railed #table{margin:0;border-top:0}
 </style>
 <header>
   <h1>FreeCell</h1>
   <button class="stat deal" id="info" title="Choose a deal number">Deal 1</button>
-  <span class="stat" id="stats">0 moves · 0:00</span>
+  <span class="stat" id="stats" data-rail="info">0 moves · 0:00</span>
   <div class="btns">
-    <button id="undo" title="Undo (U or Ctrl+Z)">&#8630; Undo</button>
-    <button id="hint">Hint</button>
-    <button id="restart">Restart</button>
-    <button id="newg">New deal</button>
+    <button id="restart" data-rail="rare" data-ask>Restart</button>
+    <button id="newg" data-rail="rare">New deal</button>
+    <button id="hint" data-rail="often" data-rail-glow>Hint</button>
+    <button id="undo" data-rail="often" data-rail-main title="Undo (U or Ctrl+Z)">Undo</button>
     <button id="skin" title="Change the look">Look: Auto</button>
   </div>
 </header>
@@ -287,7 +289,7 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('pointermove', e => {
   if (!drag) return;
-  if (!drag.moving && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 50) {
+  if (!drag.moving && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > (window.KIT?.easy ? 90 : 50)) {
     drag.moving = true;
     if (sel) { sel = null; document.querySelectorAll('.card.sel').forEach(c => c.classList.remove('sel')); }
     drag.els = drag.src.t === 'cell' ? [drag.card] : [...drag.card.parentElement.children].filter(c => +c.dataset.k >= drag.src.k);

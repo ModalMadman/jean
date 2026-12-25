@@ -22,16 +22,16 @@ header{width:100%;flex:none}
 @keyframes th{50%{background:#ffe680;outline-width:10px}}
 .box .lv{display:block;width:100%;min-height:68px;margin-bottom:12px;font-size:23px}.box .lv small{display:block;font-weight:500;font-size:17px;color:var(--dim)}
 </style>
-<header><span class="stat" id="stats"></span><div class="btns"><button id="undo"></button><button id="hint" class="main"></button><button id="newg"></button></div></header>
+<header><span class="stat" id="stats" data-rail="info"></span><div class="btns"><button id="newg" data-rail="rare"></button><button id="undo" data-rail="often"></button><button id="hint" class="main" data-rail="often" data-rail-main data-rail-glow></button></div></header>
 <main id="felt"></main>
 <div class="dlg" id="lev"><div class="box"><h2 id="lh"></h2><button class="lv" data-l="0"></button><button class="lv" data-l="1"></button><button class="lv" data-l="2"></button><div class="row"><button id="lx"></button></div></div></div>
 <div class="dlg" id="end"><div class="box"><h2 id="eh"></h2><p id="ep"></p><div class="row"><button class="go" id="e1"></button><button id="e2"></button></div></div></div>
 <script>
 {
 const $ = id => document.getElementById(id), fr = KIT.lang === 'fr', EASY = KIT.easy;
-const T = fr ? { undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', left: n => `${n} tuiles`, pick: 'Quelle grandeur ?', lv: [['Facile', 'Grosses tuiles, on ne reste jamais pris'], ['Moyen', 'Environ 80 tuiles'], ['Classique', 'La tortue, 144 petites tuiles']], close: 'Fermer', won: 'Bravo !', wonP: 'Toutes les tuiles sont parties.', stuck: 'Plus aucune paire', stuckP: 'On peut mélanger les tuiles qui restent, ou annuler quelques coups.', mix: 'Mélanger', onlyP: 'Annulez quelques coups et essayez autrement.', winds: 'ESON' }
-  : { undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', left: n => `${n} tiles`, pick: 'Which size?', lv: [['Easy', 'Big tiles, you never get stuck'], ['Medium', 'About 80 tiles'], ['Classic', 'The turtle, 144 small tiles']], close: 'Close', won: 'Well done!', wonP: 'Every tile is gone.', stuck: 'No pairs left', stuckP: 'You can shuffle the tiles that are left, or undo a few moves.', mix: 'Shuffle', onlyP: 'Undo a few moves and try another way.', winds: 'ESWN' };
-$('undo').textContent = T.undo; $('hint').textContent = T.hint; $('newg').textContent = T.newg; $('lh').textContent = T.pick; $('lx').textContent = T.close;
+const T = fr ? { undo: 'Annule', hint: 'Aide-moi', newg: 'Recommence', left: n => `${n} tuiles`, pick: 'Choisis la grandeur', lv: [['Facile', 'Grosses tuiles, tu restes jamais pognée'], ['Moyen', 'Environ 80 tuiles'], ['Classique', 'La tortue, 144 petites tuiles']], close: 'Ferme', cancel: 'Laisse faire', won: 'Bravo !', wonP: 'Toutes les tuiles sont parties.', stuck: 'T’es pognée', stuckP: 'Brasse les tuiles qui restent, ou annule quelques coups.', mix: 'Brasse les tuiles', onlyP: 'Annule quelques coups pis essaye autrement.', winds: 'ESON' }
+  : { undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', left: n => `${n} tiles`, pick: 'Which size?', lv: [['Easy', 'Big tiles, you never get stuck'], ['Medium', 'About 80 tiles'], ['Classic', 'The turtle, 144 small tiles']], close: 'Close', cancel: 'Cancel', won: 'Well done!', wonP: 'Every tile is gone.', stuck: 'No pairs left', stuckP: 'You can shuffle the tiles that are left, or undo a few moves.', mix: 'Shuffle', onlyP: 'Undo a few moves and try another way.', winds: 'ESWN' };
+$('undo').textContent = T.undo; $('hint').textContent = T.hint; $('newg').textContent = T.newg; $('lh').textContent = T.pick; $('lx').textContent = T.cancel;
 document.querySelectorAll('.lv').forEach((b, i) => { b.innerHTML = `${T.lv[i][0]}<small>${T.lv[i][1]}</small>`; b.onclick = () => { $('lev').classList.remove('on'); start(i); }; });
 
 // ---------- the drawings on the tiles ----------
@@ -94,7 +94,8 @@ function build() { $('felt').innerHTML = ''; els = S.t.map((p, i) => { const e =
 let bw = 0, bh = 0, bd = 0;
 function place() {
   const W = $('felt').clientWidth, H = $('felt').clientHeight, xs = S.t.map(p => p[0]), ys = S.t.map(p => p[1]), zs = Math.max(...S.t.map(p => p[2])), x0 = Math.min(...xs), y0 = Math.min(...ys), nx = (Math.max(...xs) - x0) / 2 + 1, ny = (Math.max(...ys) - y0) / 2 + 1;
-  bw = Math.min(170, (W - 16) / (nx + .1 * (zs + 1)), (H - 18) / (ny * 1.32 + .1 * (zs + 1))); bh = bw * 1.32; bd = bw * .1;
+  // in the arcade: thinner margins and tile sides, so the tiles get all the room
+  const m = KIT.railed ? 6 : 16, k = KIT.railed ? .08 : .1; bw = Math.min(170, (W - m) / (nx + k * (zs + 1)), (H - m - 2) / (ny * 1.32 + k * (zs + 1))); bh = bw * 1.32; bd = bw * k;
   const ox = (W - nx * bw - bd) / 2 + zs * bd / 2, oy = (H - ny * bh - bd) / 2 + zs * bd / 2; $('felt').style.setProperty('--d', bd + 'px');
   S.t.forEach(([x, y, z], i) => { const l = ox + (x - x0) / 2 * bw - z * bd, t = oy + (y - y0) / 2 * bh - z * bd; Object.assign(els[i].style, { left: l + 'px', top: t + 'px', width: bw - 1.5 + 'px', height: bh - 1.5 + 'px', zIndex: z * 1000 + (y - y0) * 20 + (x - x0) }); els[i].c = [l + bw / 2, t + bh / 2]; });
 }
@@ -124,18 +125,31 @@ function check() {
   if (pairs().length || $('end').classList.contains('on')) return;
   const ids = S.t.map((_, i) => i).filter(isOn), left = {}; ids.forEach(i => { left[S.f[i]] = (left[S.f[i]] || 0) + 1; });
   const o = lay(S.t, ids, Object.entries(left).flatMap(([f, n]) => Array(n / 2).fill(+f)));
+  if (o && fr) KIT.pat('T’es pognée. Pèse sur Annule pour revenir en arrière, ou brasse les tuiles.', 'mj-stuck');
   if (o) show(T.stuck, T.stuckP, T.mix, T.undo, () => { ids.forEach(i => { S.f[i] = o[i]; }); S.h = []; sel = -1; build(); save(); }, undo); else show(T.stuck, T.onlyP, T.undo, T.newg, undo, () => $('lev').classList.add('on'));
 }
 function show(h, p, a, b, fa, fb) { $('eh').textContent = h; $('ep').textContent = p; $('e1').textContent = a; $('e2').textContent = b; $('e1').onclick = () => { $('end').classList.remove('on'); fa(); }; $('e2').onclick = () => { $('end').classList.remove('on'); fb && fb(); }; $('end').classList.add('on'); }
-function undo() { const m = S.h.pop(); if (!m) return; unhint(); m.forEach(i => { S.on[i] = 1; els[i].getAnimations().forEach(a => a.finish()); els[i].classList.remove('sel'); }); sel = -1; draw(); save(); }
+function undo() { const m = S.h.pop(); if (!m) return; $('end').classList.remove('on'); unhint(); m.forEach(i => { S.on[i] = 1; els[i].getAnimations().forEach(a => a.finish()); els[i].classList.remove('sel'); }); sel = -1; draw(); save(); }
 $('undo').onclick = undo;
 $('hint').onclick = () => { unhint(); const p = pairs(); if (!p.length) return check(); sel = -1; draw(); p[Math.floor(Math.random() * p.length)].forEach(i => els[i].classList.add('hint')); };
-$('newg').onclick = () => $('lev').classList.add('on'); $('lx').onclick = () => $('lev').classList.remove('on');
+$('newg').onclick = () => { $('end').classList.remove('on'); $('lev').classList.add('on'); }; $('lx').onclick = () => $('lev').classList.remove('on');
 let rt; const re = () => { clearTimeout(rt); rt = setTimeout(() => S && place(), 80); }; addEventListener('resize', re); new ResizeObserver(re).observe($('felt'));
 if (location.hash === '#test') window.X = { get S() { return S; }, pairs, open, start, els: () => els.map(e => e.c), lay, free, SHAPES, size: () => [bw, bh], get sel() { return sel; } };
 try { S = JSON.parse(localStorage.getItem('mahjong-game')); } catch (e) {}
 if (S && S.t && S.on.some(Boolean)) { build(); check(); } else start(0);
 }
 </script>
+<style>
+html.railed header{display:none}
+/* the tiles keep their stacking to themselves, so they never draw over a dialog */
+html.railed #felt{border-top:0;isolation:isolate}
+html.railed .box{max-width:440px;max-height:100%;overflow:auto}
+html.railed .box .row{gap:16px;flex-direction:column}
+html.railed .box button{min-height:68px;font-size:22px;touch-action:none}
+html.railed .box .lv{margin-bottom:14px;font-size:24px}
+html.railed .box .row button{border-radius:34px}
+/* phone on its side: very little height, so the dialogs lie flat */
+@media(max-height:300px){html.railed .box{max-width:100%;padding:8px}html.railed .box h2{font-size:24px;margin:0 0 4px}html.railed .box p{margin:0 0 6px;font-size:16px;line-height:1.2}html.railed .box .row{flex-direction:row;gap:12px}html.railed .box button{min-height:56px}html.railed #lev h2,html.railed .box .lv small{display:none}html.railed #lev .box{display:flex;gap:12px}html.railed .box .lv{margin:0;flex:1;min-height:64px}html.railed #lev .row{flex:1}html.railed #lx{width:100%;height:100%}}
+</style>
 </body>
 </html>

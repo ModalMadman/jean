@@ -56,8 +56,8 @@ h1{margin:0;font-size:52px;line-height:1.05;font-weight:800;color:var(--acc);tex
   <div class="bar">
     <p>Join the tiles, reach 2048.</p>
     <div class="btns">
-      <button class="alt" id="undo" disabled>Undo</button>
-      <button id="new">New game</button>
+      <button class="alt" id="undo" data-rail="often" data-rail-main disabled>Undo</button>
+      <button id="new" data-rail="rare">New game</button>
     </div>
   </div>
   <div class="board" id="board">
@@ -146,19 +146,21 @@ function move(dir){
 }
 function over(h,p,win){
   $('ovt').textContent=h;$('ovp').textContent=p;
-  $('ovb').innerHTML=(win?'<button id="go">Keep going</button>':'<button class="alt" id="ou">Undo</button>')+'<button class="alt" id="on">New game</button>';
+  $('ovb').innerHTML=(win?'<button id="go">Keep going</button>':'<button class="alt" id="ou">Undo</button>')+'<button class="alt" id="on" data-ask>New game</button>';
+  $('new').setAttribute('data-ask','');   // a finished or won board is still hers: ask before wiping it
   $('on').onclick=fresh;
-  if(win)$('go').onclick=()=>{keep=true;$('ov').classList.remove('on');save()};
-  else $('ou').onclick=undo;
+  if(win)$('go').onclick=()=>{keep=true;shut();save()};
+  else{$('ou').onclick=undo;$('ou').hidden=!hist.length}   // after a reload there is nothing to take back
   $('ov').classList.add('on');
 }
+function shut(){$('ov').classList.remove('on');$('new').removeAttribute('data-ask')}
 function undo(){
   if(!hist.length||busy)return;
-  const h=hist.pop();load(h.g,h.s);$('ov').classList.remove('on');ui();save();
+  const h=hist.pop();load(h.g,h.s);shut();ui();save();
 }
 function fresh(){
   tiles.forEach(t=>t.el.remove());tiles=[];score=0;hist=[];won=false;keep=false;
-  $('ov').classList.remove('on');spawn();spawn();ui();save();
+  shut();spawn();spawn();ui();save();
 }
 
 $('new').onclick=fresh;$('undo').onclick=undo;
@@ -168,10 +170,11 @@ document.addEventListener('keydown',e=>{
   if((e.key==='z'||e.key==='u')){undo();return}
   const d=KM[e.key];if(d){e.preventDefault();move(d)}
 });
-let sx=0,sy=0,on=false;
-board.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;sx=e.clientX;sy=e.clientY});
+let sx=0,sy=0,on=false,pid=0;
+board.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;pid=e.pointerId;sx=e.clientX;sy=e.clientY});
+window.addEventListener('pointercancel',e=>{if(e.pointerId===pid)on=false});
 window.addEventListener('pointerup',e=>{
-  if(!on)return;on=false;
+  if(!on||e.pointerId!==pid)return;on=false;
   const dx=e.clientX-sx,dy=e.clientY-sy;
   if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
   move(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));
@@ -183,5 +186,39 @@ if(saved&&saved.g&&saved.g.flat().some(v=>v)){load(saved.g,saved.s||0);won=!!sav
 else fresh();
 }
 </script>
+<style>
+/* inside the arcade: only the score and the board, as big as the frame allows */
+html.railed,html.railed body{height:100%;min-height:0;overflow:hidden}
+html.railed .bar,html.railed .help,html.railed h1{display:none!important}
+html.railed main{width:100%!important;height:100vh;padding:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+html.railed header{display:flex!important;flex:none;flex-wrap:nowrap}
+html.railed .scores{gap:12px}
+html.railed .sc{min-width:130px;padding:4px 14px}
+html.railed .sc span{font-size:19px}
+html.railed .sc b{font-size:30px}
+html.railed .board{flex:none;--w:min(100vw - 24px,100vh - 110px)}
+html.railed .ov{gap:20px;touch-action:none}
+html.railed .ov p{font-size:21px}
+html.railed .ov .btns{flex-direction:column;align-items:stretch;gap:20px;width:min(100%,340px)}
+html.railed.g-2048 .ov .btns button{min-height:84px!important;font-size:26px!important}
+/* a wide frame: the score stands beside the board, on the side of her hand */
+@media (min-aspect-ratio:11/10){
+html.railed main{flex-direction:row;gap:12px}
+html.railed[data-hand=right] main{flex-direction:row-reverse}
+html.railed .scores{flex-direction:column}
+html.railed .sc{min-width:118px}
+html.railed .board{--w:min(100vh - 24px,100vw - 166px)}
+}
+@media (max-width:560px){
+html.railed .sc span{font-size:16px}
+html.railed .sc b{font-size:24px}
+html.railed .board{--w:min(100vw - 24px,100vh - 100px)}
+html.railed .ov{padding:12px;gap:12px}
+html.railed .ov h2{font-size:36px}
+html.railed .ov p{font-size:17px}
+html.railed .ov .btns{gap:12px}
+html.railed.g-2048 .ov .btns button{min-height:60px!important;font-size:21px!important}
+}
+</style>
 </body>
 </html>

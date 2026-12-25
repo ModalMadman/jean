@@ -6,31 +6,38 @@ const lang = get('lang-chosen', '') && get('dame-lang', '') === 'en' ? 'en' : 'f
 try { localStorage.setItem('dame-lang', lang); } catch (e) {}
 document.documentElement.lang = lang;
 document.documentElement.dataset.skin = get('freecell-skin', 'auto');
+// the hand she plays with: left unless the switch in Réglages says right. Every game follows it.
+const hand = () => get('hand', 'left') === 'right' ? 'right' : 'left';
+document.documentElement.dataset.hand = hand();
+addEventListener('kit-hand', () => { document.documentElement.dataset.hand = hand(); dispatchEvent(new Event('resize')); });
+// inside the arcade, the buttons marked data-rail are shown by the arcade itself, beside the game: the game hides its own
+const railed = (() => { try { return parent !== self && !!parent.RAIL; } catch (e) { return false; } })();
+if (railed) document.documentElement.classList.add('railed');
 
 const FR = {
-  'Undo': 'Annuler', '\u21B6 Undo': '\u21B6 Annuler', 'Hint': 'Indice', 'Restart': 'Recommencer', 'New deal': 'Nouvelle donne', 'New game': 'Nouvelle partie',
-  'No moves left': 'Plus aucun coup', 'Close': 'Fermer', 'Cancel': 'Annuler', 'Deal': 'Donner', 'Solved': 'Réussi !', 'Deal number': 'Numéro de la donne',
-  'There is nothing more to move in this game. Undo a few moves and try another way, or start a new deal.': 'Il n’y a plus rien à déplacer. Annulez quelques coups et essayez autrement, ou commencez une nouvelle donne.',
+  'Undo': 'Annule', '\u21B6 Undo': 'Annule', 'Hint': 'Aide-moi', 'Restart': 'Recommence', 'New deal': 'Brasse les cartes', 'New game': 'Recommence',
+  'No moves left': 'T’es pognée', 'Close': 'Ferme', 'Cancel': 'Laisse faire', 'Deal': 'Donne', 'Solved': 'Réussi !', 'Deal number': 'Numéro de la donne',
+  'There is nothing more to move in this game. Undo a few moves and try another way, or start a new deal.': 'Y a pus rien à bouger. Annule quelques coups pis essaye autrement, ou brasse les cartes.',
   'The classic numbered deals, 1 to 1,000,000.': 'Les donnes classiques, de 1 à 1 000 000.',
-  'Fill': 'Remplir', 'Cross': 'Croix', 'Next puzzle': 'Grille suivante', 'Solved!': 'Réussi !', 'Random shapes': 'Formes au hasard', 'Random': 'Au hasard', 'New random': 'Nouvelle au hasard', 'Mixed': 'Mélangées', 'Symmetric only': 'Symétriques', 'Asymmetric only': 'Asymétriques',
-  'Tap a square to mark it, or drag to mark a line.': 'Touchez une case pour la marquer, ou glissez le doigt pour marquer une ligne.',
-  'Easy': 'Facile', 'Medium': 'Moyen', 'Hard': 'Difficile', 'Time': 'Temps', 'Dig': 'Creuser', 'Flag': 'Drapeau', 'Mine struck': 'Une mine !',
-  'Tap to dig, hold to flag. Tap a number to clear around it once its mines are flagged.': 'Touchez pour creuser, gardez le doigt appuyé pour un drapeau. Touchez un chiffre pour dégager autour quand ses mines ont leurs drapeaux.',
-  'Tap to flag, hold to dig. Tap a number to clear around it once its mines are flagged.': 'Touchez pour un drapeau, gardez le doigt appuyé pour creuser. Touchez un chiffre pour dégager autour quand ses mines ont leurs drapeaux.',
-  'Score': 'Points', 'Lines': 'Lignes', 'Level': 'Niveau', 'Next': 'Suivant', 'Best': 'Record', 'Drop': 'Tomber', 'Reset': 'Recommencer', 'Pause': 'Pause', 'Resume': 'Reprendre',
-  'Start': 'Commencer', 'Start over': 'Recommencer', 'Start over?': 'Recommencer ?', 'Keep playing': 'Continuer', 'Paused': 'Pause', 'Stacked out': 'C’est plein !', 'Play again': 'Rejouer',
-  'On the board: tap to rotate, drag to move, throw down to drop. A hard throw slams it home.': 'Sur le jeu : touchez pour tourner, glissez pour déplacer, lancez vers le bas pour laisser tomber.',
-  'Join the tiles, reach 2048.': 'Unissez les tuiles, atteignez 2048.', 'You made 2048!': 'Vous avez fait 2048 !', 'Keep going': 'Continuer',
-  'Keep going for a bigger tile, or start fresh.': 'Continuez vers une plus grande tuile, ou recommencez.', 'Undo a move or start a new game.': 'Annulez un coup ou commencez une nouvelle partie.', 'Start a new game.': 'Commencez une nouvelle partie.',
+  'Fill': 'Noircis', 'Cross': 'Fais un X', 'Puzzles': 'Choisis une grille', 'Next puzzle': 'La suivante', 'Solved!': 'Réussi !', 'Random shapes': 'Formes au hasard', 'Random': 'Au hasard', 'New random': 'Une autre au hasard', 'Mixed': 'Mélangées', 'Symmetric only': 'Symétriques', 'Asymmetric only': 'Asymétriques',
+  'Tap a square to mark it, or drag to mark a line.': 'Pèse sur une case pour la marquer.',
+  'Easy': 'Facile', 'Medium': 'Moyen', 'Hard': 'Difficile', 'Time': 'Temps', 'Dig': 'Creuse', 'Flag': 'Drapeau', 'Mine struck': 'Une mine !',
+  'Tap to dig, hold to flag. Tap a number to clear around it once its mines are flagged.': 'Pèse pour creuser, garde ton bâton sur la case pour un drapeau.',
+  'Tap to flag, hold to dig. Tap a number to clear around it once its mines are flagged.': 'Pèse pour un drapeau.',
+  'Score': 'Points', 'Lines': 'Lignes', 'Level': 'Niveau', 'Next': 'Suivante', 'Best': 'Record', 'Drop': 'Lâche-la', 'Reset': 'Recommence', 'Pause': 'Pause', 'Resume': 'Continue',
+  'Start': 'Commence', 'Start over': 'Recommence', 'Start over?': 'Tu recommences ?', 'No, keep playing': 'Non, je continue', 'Yes, start over': 'Oui, efface', 'Keep playing': 'Continue', 'Paused': 'Pause', 'Stacked out': 'C’est plein !', 'Play again': 'Rejoue',
+  'On the board: tap to rotate, drag to move, throw down to drop. A hard throw slams it home.': 'Sur le jeu : un p’tit coup pour tourner, glisse pour déplacer.',
+  'Join the tiles, reach 2048.': 'Colle les tuiles, rends-toi à 2048.', 'You made 2048!': 'T’as fait 2048 !', 'Keep going': 'Continue',
+  'Keep going for a bigger tile, or start fresh.': 'Continue pour une plus grosse tuile, ou recommence.', 'Undo a move or start a new game.': 'Annule un coup ou recommence.', 'Start a new game.': 'Recommence.',
   'Heart': 'Cœur', 'Smile': 'Sourire', 'House': 'Maison', 'Sailboat': 'Voilier', 'Mushroom': 'Champignon', 'Fish': 'Poisson', 'Pine tree': 'Sapin', 'Teacup': 'Tasse', 'Anchor': 'Ancre', 'Owl': 'Hibou', 'Cat': 'Chat', 'Umbrella': 'Parapluie', 'Music note': 'Note de musique', 'Apple': 'Pomme', 'Sitting cat': 'Chat assis', 'Rocket': 'Fusée', 'Teapot': 'Théière', 'Lighthouse': 'Phare', 'Whale': 'Baleine', 'Castle': 'Château'
 };
 const RULES = [
-  [/^Deal ([\d,.\s]+)$/, 'Donne $1'], [/^(\d+) moves? · (.*)$/, '$1 coups · $2'], [/^Deal ([\d,.\s]+) in (\d+) moves and (.*)\.$/, 'Donne $1 en $2 coups et $3.'],
+  [/^Deal ([\d,.\s]+)$/, 'Donne $1'], [/^(\d+) moves? · (.*)$/, (m, n, r) => `${n} coup${n > 1 ? 's' : ''} · ${r}`], [/^Deal ([\d,.\s]+) in (\d+) moves and (.*)\.$/, 'Donne $1 en $2 coups pis $3.'],
   [/^(\d+) of (\d+) solved(?:, (\d+) random)?$/, (m, a, b, c) => `${a} sur ${b}${c ? `, ${c} au hasard` : ''}`], [/^(.+) · (\d+) by (\d+)$/, (m, n, a, b) => `${tr(n)} · ${a} sur ${b}`], [/^(\d+) by (\d+)$/, '$1 sur $2'], [/^Puzzle (\d+)$/, 'Grille $1'], [/^Random (\d+) by \1$/, 'Au hasard'],
   [/^Chart (.*) · best (.*)$/, 'Grille $1 · record $2'], [/^Chart (.*)$/, 'Grille $1'], [/^Swept in (.*)$/, 'Réussi en $1'],
-  [/^Your score of (\d+) will be lost\.$/, 'Vos $1 points seront perdus.'], [/^Score (\d+) · best (\d+)$/, '$1 points · record $2'], [/^Score (\d+) · level (\d+)$/, '$1 points · niveau $2'], [/^Score (\d+)$/, '$1 points'],
-  [/^Fill a row to clear it\. The stack must not reach the top\.(?: Best (\d+)\.)?$/, (m, b) => 'Remplissez une rangée pour l’effacer. La pile ne doit pas atteindre le haut.' + (b ? ` Record ${b}.` : '')],
-  [/^Swipe on the board.*$/, 'Glissez le doigt sur le jeu. Deux nombres pareils s’unissent quand ils se touchent. Votre partie est gardée si vous partez.']
+  [/^Your score of (\d+) will be lost\.$/, 'Tes $1 points vont être effacés.'], [/^Score (\d+) · best (\d+)$/, '$1 points · record $2'], [/^Score (\d+) · level (\d+)$/, '$1 points · niveau $2'], [/^Score (\d+)$/, '$1 points'],
+  [/^Fill a row to clear it\. The stack must not reach the top\.(?: Best (\d+)\.)?$/, (m, b) => 'Remplis une rangée pour l’effacer. Faut pas que la pile touche en haut.' + (b ? ` Record ${b}.` : '')],
+  [/^Swipe on the board.*$/, 'Glisse sur le jeu. Deux chiffres pareils se collent quand y se touchent. Ta partie est gardée si tu t’en vas.']
 ];
 function tr(s) {
   const t = s.trim(); if (!t) return s;
@@ -46,23 +53,29 @@ if (lang === 'fr' && document.documentElement.dataset.words !== 'own') {
 // ---------- easy touch: for a hand that shakes. A press counts for the button it began on, even if the finger or pointer slides;
 // a double bounce counts once; and starting over always asks first. ----------
 const easy = get('easy-touch', '1') === '1', H = document.documentElement;
-if (easy) {
-  H.classList.add('easy');
-  const SKIP = '.c,#addp,[data-act]', SLIP = 110, $ = q => document.querySelector(q), t = q => ($(q)?.textContent || '').trim();
+const $ = q => document.querySelector(q), t = q => ($(q)?.textContent || '').trim();
+// starting over always asks first
+const loses = b => {
+  if (b.hasAttribute('data-ask')) return true;
+  if (H.matches('.g-freecell')) return b.id === 'newg' && /^[1-9]/.test(t('#stats')) && !$('.dlg.on');
+  if (H.matches('.g-solitaire')) return b.id === 'newg' && /^[1-9]/.test(t('#stats')) && !$('.dlg.on');
+  if (H.matches('.g-2048')) return b.id === 'new' && t('#score') !== '0' && !$('#ov.on');
+  if (H.matches('.g-minesweeper')) return (b.id === 'new' || b.closest('.levels')) && t('#time') !== '0' && !t('#status');
+  if (H.matches('.g-nonograms')) return b.id === 'reset' && !!$('.k.f,.k.x') && !$('.grid.won');
+};
+const go = b => {
+  if (!loses(b)) return b.click();
+  if ($('.k-ask')) return;
+  const a = document.createElement('div'); a.className = 'k-ask';
+  a.innerHTML = lang === 'fr' ? '<div><h2>Tu recommences ?</h2><p>Ta partie va être effacée.</p><button>Non, je continue</button><button>Oui, efface</button></div>' : '<div><h2>Start over?</h2><p>The game in progress will be lost.</p><button>No, keep playing</button><button>Yes, start over</button></div>';
+  const [no, yes] = a.querySelectorAll('button'); no.onclick = () => a.remove(); yes.onclick = () => { a.remove(); b.click(); }; document.body.append(a);
+};
+// the arcade's own pages (menu, rail, Réglages) always forgive a sliding press, so the switch can always be turned back on
+const shell = !/(^| )g-/.test(H.className);
+if (easy) H.classList.add('easy');
+if (easy || shell) {
+  const SKIP = '.c,#addp,[data-act]', SLIP = 110;
   let d = null, last = 0, sup = 0;
-  const loses = b => {
-    if (H.matches('.g-freecell')) return b.id === 'newg' && /^[1-9]/.test(t('#stats')) && !$('.dlg.on');
-    if (H.matches('.g-solitaire')) return b.id === 'newg' && /^[1-9]/.test(t('#stats')) && !$('.dlg.on');
-    if (H.matches('.g-2048')) return b.id === 'new' && t('#score') !== '0' && !$('#ov.on');
-    if (H.matches('.g-minesweeper')) return (b.id === 'new' || b.closest('.levels')) && t('#time') !== '0' && !t('#status');
-    if (H.matches('.g-nonograms')) return b.id === 'reset' && !!$('.k.f,.k.x') && !$('.grid.won');
-  };
-  const go = b => {
-    if (!loses(b)) return b.click();
-    const a = document.createElement('div'); a.className = 'k-ask';
-    a.innerHTML = lang === 'fr' ? '<div><h2>Recommencer ?</h2><p>La partie en cours sera perdue.</p><button>Non, continuer</button><button>Oui, recommencer</button></div>' : '<div><h2>Start over?</h2><p>The game in progress will be lost.</p><button>No, keep playing</button><button>Yes, start over</button></div>';
-    const [no, yes] = a.querySelectorAll('button'); no.onclick = () => a.remove(); yes.onclick = () => { a.remove(); b.click(); }; document.body.append(a);
-  };
   document.addEventListener('pointerdown', e => { const b = e.target.closest?.('button'); if (b && !b.disabled && !b.matches(SKIP)) d = { b, x: e.clientX, y: e.clientY, id: e.pointerId }; }, true);
   document.addEventListener('pointerup', e => {
     if (!d || e.pointerId !== d.id) return; const p = d; d = null;
@@ -72,6 +85,11 @@ if (easy) {
   document.addEventListener('pointercancel', e => { if (d && e.pointerId === d.id) d = null; }, true);
   document.addEventListener('click', e => { if (e.isTrusted && e.detail && Date.now() - sup < 700 && !e.target.closest?.(SKIP)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
+// a press that closed one of the arcade's boxes (Règles, Pat) must not fall through onto the game underneath
+if (railed) { let lastP = 0; const mark = () => { lastP = Date.now(); }; document.addEventListener('pointerdown', mark, true); document.addEventListener('pointerup', mark, true);
+  document.addEventListener('click', e => { if (e.isTrusted && e.detail && e.target.nodeName !== 'INPUT' && Date.now() - lastP > 700) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
+// Pat says something in his place beside the game. With a key, he says it only once on this device.
+const pat = (text, key) => { try { return !!parent.PAT && parent.PAT.say(text, key); } catch (e) { return false; } };
 const name = () => get('player-name', '').replace(/[<>&"]/g, '').trim().slice(0, 14);   // the player's name, chosen in the arcade's bar
-window.KIT = { lang, get, easy, name };
+window.KIT = { lang, get, easy, name, railed, pat, press: go, get hand() { return hand(); } };
 }

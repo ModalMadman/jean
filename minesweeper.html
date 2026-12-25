@@ -121,7 +121,7 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
       <h1>Minesweeper</h1>
       <div class="sub" id="sub">Chart 8 × 11</div>
     </div>
-    <button class="new" id="new" type="button">New game</button>
+    <button class="new" id="new" type="button" data-rail="rare">New game</button>
   </header>
 
   <div class="levels" role="group" aria-label="Difficulty">
@@ -138,10 +138,10 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
 
   <div class="wrap" id="wrap"><div class="board" id="board"></div></div>
 
-  <button id="goon" type="button">Keep going</button>
+  <button id="goon" type="button" data-rail="often" data-rail-main hidden>Keep going</button>
   <div class="modes" role="group" aria-label="What a tap does">
-    <button type="button" id="mode-dig" data-mode="dig">Dig</button>
-    <button type="button" id="mode-flag" data-mode="flag"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 3l9 3.5L7 10z" fill="var(--buoy)"/></svg>Flag</button>
+    <button type="button" id="mode-flag" data-mode="flag" data-rail="often"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 3l9 3.5L7 10z" fill="var(--buoy)"/></svg>Flag</button>
+    <button type="button" id="mode-dig" data-mode="dig" data-rail="often">Dig</button>
   </div>
   <p class="help" id="help">Tap to dig, hold to flag. Tap a number to clear around it once its mines are flagged.</p>
 </div>
@@ -318,7 +318,12 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     if (popped && popped.length && popped.length < 12){
       popped.forEach(function(j){ cells[j].classList.add('pop'); });
     }
-    document.body.classList.toggle('lost', EASY && S.over === 'lost');
+    var saved = EASY && S.over === 'lost';   // a struck mine can still be taken back
+    document.body.classList.toggle('lost', saved);
+    $('goon').hidden = !saved;
+    document.querySelector('.modes').hidden = saved;
+    // while the game can still be saved, wiping it asks first
+    ['new', 'lv-easy', 'lv-medium', 'lv-hard'].forEach(function(id){ $(id).toggleAttribute('data-ask', saved); });
     $('left').textContent = S.mines - flags;
     $('time').textContent = S.elapsed;
     var L = S.cols + ' × ' + S.rows, best = getBest(S.level);
@@ -416,5 +421,42 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 })();
 </script>
+<style>
+/* Inside the arcade: New game, Keep going and the two tap modes are in the rail. The frame holds the levels, the count and the board. */
+html.railed .app{max-width:none!important;padding:8px 10px;gap:8px}
+html.railed header,html.railed .help,html.railed .modes,html.railed #goon{display:none!important}
+html.railed .levels{gap:12px;border:0;overflow:visible;flex:none}
+html.railed .levels button{min-height:48px!important;font-size:18px!important;border:2px solid var(--k-ink)!important;border-radius:8px!important;padding:0 4px!important;touch-action:none}
+html.railed .levels button[aria-pressed=true]{background:var(--k-ink);color:var(--k-page)}
+html.railed .readout{align-items:center;flex:none}
+@media (min-width:700px){
+  html.railed .levels button{min-height:62px!important;font-size:22px!important}
+  html.railed .readout .k{font-size:19px!important}
+  html.railed .readout .v{font-size:28px!important}
+}
+/* a wide frame (iPad on its side): the levels and the count stand beside the board, on her hand's side, so the board gets the full height */
+@media (min-width:700px) and (min-aspect-ratio:1/1){
+  html.railed .app{display:grid;grid-template-columns:172px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;row-gap:28px}
+  html.railed .levels{grid-area:1/1;grid-template-columns:1fr}
+  html.railed .readout{grid-area:2/1;flex-direction:column;gap:14px}
+  html.railed .status{flex:none;white-space:normal;min-height:26px;order:3}
+  html.railed .wrap{grid-area:1/2/4/3;height:100%}
+  html.railed[data-hand=right] .app{grid-template-columns:minmax(0,1fr) 172px}
+  html.railed[data-hand=right] .levels{grid-column:2}
+  html.railed[data-hand=right] .readout{grid-column:2}
+  html.railed[data-hand=right] .wrap{grid-column:1}
+}
+/* a very low frame (phone on its side): levels in a row beside the board, which scrolls */
+@media (max-height:320px){
+  html.railed .app{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  html.railed .levels{grid-area:1/1;grid-template-columns:repeat(3,1fr);gap:12px}
+  html.railed .levels button{min-height:48px!important;font-size:18px!important}
+  html.railed .readout{grid-area:2/1;align-self:start;flex-direction:row;justify-content:space-between}
+  html.railed .wrap{grid-area:1/2/3/3;height:100%}
+  html.railed[data-hand=right] .app{grid-template-columns:minmax(0,1fr) 300px}
+  html.railed[data-hand=right] .levels,html.railed[data-hand=right] .readout{grid-column:2}
+  html.railed[data-hand=right] .wrap{grid-column:1}
+}
+</style>
 </body>
 </html>

@@ -38,15 +38,41 @@
 #say{text-align:center;font-weight:700;font-size:21px;min-height:58px;display:flex;align-items:center;justify-content:center;gap:16px;padding:4px 10px}
 #go{min-height:58px;padding:0 26px;border:0;border-radius:30px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:22px}#go[hidden]{display:none}#go.soft{background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:8px;font-weight:600;font-size:19px;min-height:54px}
 </style>
-<header><div class="btns"><button id="undo"></button><button id="hint" class="main"></button><button id="newg"></button></div></header>
+<header><div class="btns"><button id="hint" class="main" data-rail="often" data-rail-glow></button><button id="undo" data-rail="often"></button><button id="newg" data-rail="rare"></button></div></header>
 <main id="table"><div class="half" id="far"><div class="row" id="her"></div><div class="row" id="mid"></div></div><div class="half" id="near"><div class="row" id="mine"></div><div class="row" id="hand"></div></div></main>
-<div id="say"><span id="msg"></span><button id="go" hidden></button></div>
+<div id="say"><span id="msg"></span><button id="go" data-rail="often" data-rail-main hidden></button></div>
 <div class="dlg" id="end"><div class="box"><h2 id="eh"></h2><p id="ep"></p><div class="row"><button class="go" id="e1"></button><button id="e2"></button></div></div></div>
+<style>
+/* inside the arcade: only the table and its line of words, filling the frame */
+html.railed header{display:none}
+html.railed body{display:flex;flex-direction:column;overflow:hidden}
+html.railed #table{flex:1 1 0;min-height:0;width:100%;margin:0;border-top:0;padding:4px}
+html.railed #table:not(.two){justify-content:space-evenly;gap:2px}
+html.railed #table.two{column-gap:8px;height:auto}
+html.railed #table:not(.two) .who{margin-right:16px}
+html.railed #table.two .ol{gap:28px}
+html.railed #table .pile{font-size:19px}
+html.railed #table .pile em.nx{white-space:normal;margin:0 -3px;line-height:1.1;font-size:var(--nx)}
+html.railed #say{flex:none;height:62px;min-height:0;padding:2px 10px;line-height:1.2;font-size:22px}
+html.railed .dlg .box button{min-height:66px;min-width:160px;font-size:22px;border-radius:33px;touch-action:none}
+html.railed .dlg .box .row{gap:20px;padding:0;border:0}
+html.railed .dlg .box p{font-size:21px}
+@media(max-width:699px){
+html.railed #say{height:52px;font-size:18px}
+html.railed #table .pile,html.railed #table #her .pile{font-size:16px!important}
+html.railed #table .row{padding:2px!important;border-width:2px}
+html.railed #table #mid{gap:4px}html.railed #table #mid .sp{display:none}
+html.railed #table .who{font-size:18px!important;margin-right:16px}
+html.railed #table #her .pile:has(em){margin-inline:11px}
+html.railed #table #hand{min-height:calc(var(--cw)*1.4 + 22px)}
+}
+@media(max-height:399px){html.railed body{overflow:auto}html.railed #table{flex:none}html.railed #table.two{height:var(--th)}html.railed .dlg{place-items:start center;overflow:auto}}
+</style>
 <script>
 {
 const { shuffle, glide, nope, hint, clear, touch, GLIDE, $ } = CARDS, fr = KIT.lang === 'fr', RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: '\u21B6 Annuler', hint: 'Indice', newg: 'Nouvelle partie', her: 'Paddy', cr: 'Crapette', pige: 'Pige', jok: 'Jokers', dis: 'Discarte', next: n => `il faut ${n}`, fresh: 'as', yours: 'À vous de jouer', put: 'Touchez une de vos quatre piles pour finir votre tour', two: 'Touchez-la encore pour le milieu, ou une de vos piles', jput: 'Touchez une pile du milieu pour le joker', stuck: 'Discartez une carte, ou passez', none: 'Aucune carte ne peut aller', pass: 'Passer', sure2: 'Oui, passer mon tour', stop: 'Vous ne pouvez pas jouer. Paddy continue.', herstop: 'Paddy ne peut pas jouer. À vous encore !', both: 'Personne ne peut jouer : nouvelles cartes pour tous', hers: 'Paddy joue…', again: 'Main vide : vous rejouez !', win: 'Vous gagnez !', winP: 'Votre crapette et votre main sont vides.', lose: 'Paddy gagne', loseP: 'Sa crapette et sa main sont vides.', block: 'Plus personne ne peut jouer', blockP: 'La partie est nulle.', sure: 'Nouvelle partie ?', sureP: 'La partie en cours sera perdue.', no: 'Non, continuer', yes: 'Oui, recommencer', close: 'Fermer' }
-  : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: 'Paddy', cr: 'Crapette', pige: 'Draw pile', jok: 'Jokers', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', two: 'Tap it again for the middle, or tap one of your piles', jput: 'Tap a middle pile for the joker', stuck: 'Discard a card, or pass', none: 'No card can go anywhere', pass: 'Pass', sure2: 'Yes, pass my turn', stop: 'You cannot play. Paddy carries on.', herstop: 'Paddy cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Paddy is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Paddy wins', loseP: 'His crapette and his hand are empty.', block: 'Nobody can play any more', blockP: 'The game is a draw.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
+const T = fr ? { inhand: n => n + (n > 1 ? ' cartes' : ' carte'), undo: 'Annule', hint: 'Aide-moi', newg: 'Recommence', her: 'Paddy', cr: 'Crapette', pige: 'Pige', jok: 'Jokers', dis: 'Discarte', next: n => `il faut ${n}`, fresh: 'as', yours: 'À toi de jouer', put: 'Pèse sur une de tes quatre piles pour finir ton tour', two: 'Pèse encore dessus pour le milieu, ou sur une de tes piles', jput: 'Pèse sur une pile du milieu pour le joker', stuck: 'Discarte une carte, ou passe', none: 'Aucune carte peut aller', pass: 'Passe', sure2: 'Oui, passe mon tour', adv: 'Passe ton tour', stop: 'Tu peux pas jouer. Paddy continue.', herstop: 'Paddy peut pas jouer. Encore à toi !', both: 'Personne peut jouer : nouvelles cartes pour tout le monde', hers: 'Paddy joue…', again: 'Main vide : tu rejoues !', win: 'Tu gagnes !', winP: 'Ta crapette pis ta main sont vides.', lose: 'Paddy gagne', loseP: 'Sa crapette pis sa main sont vides.', block: 'Plus personne peut jouer', blockP: 'La partie est nulle.', sure: 'Tu recommences ?', sureP: 'Ta partie va être effacée.', no: 'Non, je continue', yes: 'Oui, efface', close: 'Ferme' }
+  : { inhand: n => n + (n === 1 ? ' card' : ' cards'), undo: '\u21B6 Undo', hint: 'Hint', newg: 'New game', her: 'Paddy', cr: 'Crapette', pige: 'Draw pile', jok: 'Jokers', dis: 'Discard', next: n => `needs ${n}`, fresh: 'ace', yours: 'Your turn', put: 'Tap one of your four piles to end your turn', two: 'Tap it again for the middle, or tap one of your piles', jput: 'Tap a middle pile for the joker', stuck: 'Discard a card, or pass', none: 'No card can go anywhere', pass: 'Pass', sure2: 'Yes, pass my turn', adv: 'Pass your turn', stop: 'You cannot play. Paddy carries on.', herstop: 'Paddy cannot play. Your turn again!', both: 'Nobody can play: new cards for both', hers: 'Paddy is playing…', again: 'Empty hand: you play again!', win: 'You win!', winP: 'Your crapette and your hand are empty.', lose: 'Paddy wins', loseP: 'His crapette and his hand are empty.', block: 'Nobody can play any more', blockP: 'The game is a draw.', sure: 'New game?', sureP: 'The game in progress will be lost.', no: 'No, keep playing', yes: 'Yes, start over', close: 'Close' };
 $('undo').textContent = T.undo; $('hint').textContent = T.hint; $('newg').textContent = T.newg; 
 
 // ---------- the rules ----------
@@ -198,11 +224,14 @@ let S, hist = [], busy = false, tick = null, pick = null, note = '', sure = fals
 const html = (c, at, cls) => joker(c) ? `<div class="card jk ${cls || ''}" data-c="${c}" ${at}><span class="i">JOKER</span><span class="c">\u2605\uFE0E</span></div>` : CARDS.html(c, at, cls);
 const save = () => { try { localStorage.setItem('crapette-pige', JSON.stringify(S)); } catch (e) {} };
 function draw() {
-  const W = innerWidth - 22, H = innerHeight - $('table').getBoundingClientRect().top - 70, g = Math.max(5, Math.min(11, innerWidth * .013)), two = innerWidth >= 900 && innerWidth > innerHeight, 
+  // in the arcade the frame holds only the table: on an iPad on its side it is about 822x810 or 922x790, on an upright phone 393x520
+  const R = KIT.railed, small_ = innerWidth < 700, sayH = small_ ? 52 : 62;
+  const W = innerWidth - 22, H = R ? Math.max(420, innerHeight) - sayH : innerHeight - $('table').getBoundingClientRect().top - 70,   // a very short frame (phone on its side) scrolls rather than shrink to nothing
+     g = R ? (small_ ? 5 : 7) : Math.max(5, Math.min(11, innerWidth * .013)), two = R ? !small_ && innerWidth >= innerHeight * .98 : innerWidth >= 900 && innerWidth > innerHeight, 
     // every card in the discard piles shows its rank, so a run can be planned; long piles close up a little, then the cards shrink
     len = k => Math.max(3, ...S.p[k].dis.map(x => x.length)), step = n => n < 7 ? .44 : Math.max(.34, .44 - (n - 6) * .025), L0 = len(0), L1 = len(1), s0 = step(L0), s1 = step(L1),
     mine = 1.4 + s0 * (L0 - 1), hers = 1.4 + s1 * (L1 - 1), low = innerHeight < 500, KP = .86, KS = .64,   // on its side: how large the discard piles and Paddy's cards are next to your hand
-    cw = Math.max(38, two ? Math.min(150, (W - 72 - 7 * g) / (6 + 4 * KP), (H - (low ? 48 : 72)) / (KS * hers + KP * mine), (H - (low ? 60 : 150)) / 3.4) : Math.min(128, (W - 11 * g) / 6.5, (H - 220) / (.62 * hers + 1.4 + mine + 1.4))), small = cw * (two ? KS : .62), pw = cw * KP, t = $('table').style;
+    cw = Math.max(38, R && !two ? Math.min(128, (innerWidth - 16 - 7 * g) / 6.15, (H - (small_ ? 118 : 172)) / (.62 * hers + 1.4 + mine + 1.4)) : two ? Math.min(150, (W - (R ? 74 : 72) - 7 * g) / (6 + 4 * KP), (H - (low ? 48 : 72)) / (KS * hers + KP * mine), (H - (low ? 60 : 150)) / 3.4) : Math.min(128, (W - 11 * g) / 6.5, (H - 220) / (.62 * hers + 1.4 + mine + 1.4))), small = cw * (two ? KS : .62), pw = cw * KP, t = $('table').style;
   $('table').classList.toggle('two', two); $('table').classList.toggle('low', two && low); t.setProperty('--small', small + 'px'); t.setProperty('--pw', pw + 'px');
   t.setProperty('--cw', cw + 'px'); t.setProperty('--big', cw + 'px'); t.setProperty('--gap', g + 'px'); t.setProperty('--f0', Math.min(.38, s0 - .06)); t.setProperty('--f1', Math.min(.38, s1 - .06));
   const me = S.turn === 0 && !S.over, sel = me && pick, okTo = b => sel && can(S, sel, b);
@@ -218,19 +247,20 @@ function draw() {
     const held = p.hand.map((c, i) => CARDS.back(`data-t="ohand" style="left:${i * w * .5}px"`)).join('');   // the backs of his cards, as you would see them across the table
     return `<div class="zone ol">${who}${crap}${jok}<div class="sp"></div><div class="pile" style="width:${w * 3}px"><div class="slot" style="border-color:transparent;margin-left:0">${held}</div></div></div><div class="zone od">${dis}</div>`; };
   $('her').innerHTML = side(S.p[1], 1, small); $('mine').innerHTML = side(S.p[0], 0, two ? pw : cw);
-  const n = S.mid.length + 2; let mw = Math.min(cw, (W - 20 - (n + 2) * g) / (n + .1));
+  const n = S.mid.length + 2; let mw = Math.min(cw, R && !two ? (innerWidth - 14 - (n - 1) * 4) / n : (W - 20 - (n + 2) * g) / (n + .1));
   if (two) {   // the middle piles fill the space between the two players, in as many rows as keeps them largest
-    const th = Math.min(H - 14, 5.6 * cw + 130), fw = W - 48 - cw - 4 * pw - 3 * g, left = th - 40 - small * 1.4 - cw * 1.4 - (low ? 34 : 58); t.setProperty('--th', th + 'px'); mw = 0;
+    const th = R ? H : Math.min(H - 14, 5.6 * cw + 130), fw = W - 48 - cw - 4 * pw - 3 * g, left = th - 40 - small * 1.4 - cw * 1.4 - (low ? 34 : 58); t.setProperty('--th', th + 'px'); mw = 0;
     for (let c = 1; c <= n; c++) mw = Math.max(mw, Math.min(cw, (fw - 8 - (c - 1) * g) / c, (left / Math.ceil(n / c) - (low ? 22 : 40)) / 1.4)); mw = Math.max(mw, 30);
   }
-  $('mid').style.setProperty('--cw', mw + 'px'); $('mid').style.setProperty('--nx', Math.max(11, Math.min(23, mw * .27)) + 'px');
+  $('mid').style.setProperty('--cw', mw + 'px'); $('mid').style.setProperty('--nx', Math.max(R ? (small_ ? 16 : 19) : 11, Math.min(23, mw * .27)) + 'px');
   $('mid').innerHTML = slot('pige', 0, S.pige.length ? CARDS.back('data-t="pige" data-i="0"') : '', `<em>${T.pige} ${S.pige.length}</em>`) + '<div class="sp"></div>'
-    + S.mid.map((x, i) => slot('mid', i, x.slice(-2).map(c => html(c, `data-t="mid" data-i="${i}"`)).join(''), `<em class="nx">${T.next(RK[x.length])}</em>`, okTo({ t: 'mid', i }))).join('') + slot('mid', S.mid.length, 'A', `<em class="nx">${T.fresh}</em>`, okTo({ t: 'mid', i: S.mid.length }));
+    + S.mid.map((x, i) => slot('mid', i, x.slice(-2).map(c => html(c, `data-t="mid" data-i="${i}"`)).join(''), `<em class="nx">${R && mw < 56 ? T.next(RK[x.length]).replace(/ (\S+)$/, '<br>$1') : T.next(RK[x.length])}</em>`, okTo({ t: 'mid', i }))).join('') + slot('mid', S.mid.length, 'A', `<em class="nx">${T.fresh}</em>`, okTo({ t: 'mid', i: S.mid.length }));
   $('hand').innerHTML = S.p[0].hand.map(c => slot('hand', 0, html(c, 'data-t="hand" data-i="0"', sel && sel.c === c ? 'pick' : ''), '')).join('');
   $('her').classList.toggle('on', S.turn === 1 && !S.over); $('hand').classList.toggle('on', me);
   const free = me && !busy, stuck = free && !plays(S).length, dead = stuck && !throws(S).length;
   $('msg').textContent = S.over ? '' : !me ? note || T.hers : busy && note ? note : sel ? (joker(cardOf(S, sel)) ? T.jput : mids(S).some(b => can(S, sel, b)) ? T.two : T.put) : dead ? T.none : note || (stuck ? T.stuck : T.yours + (KIT.name() ? ', ' + KIT.name() : '')); $('go').hidden = !me; $('go').disabled = !free; $('go').classList.toggle('soft', !dead && !sure); $('go').textContent = sure ? T.sure2 : T.pass;
   $('undo').disabled = !free || !hist.length;
+  $('newg').toggleAttribute('data-ask', !S.over && S.n > 0);
 }
 // new cards come from the pige
 function deck(cards) { const r = document.querySelector('[data-t="pige"]')?.getBoundingClientRect(), o = {}; if (r) cards.forEach(c => { o[c] = r; }); return o; }
@@ -258,7 +288,7 @@ function pass() { S.turn = 1 - S.turn; begin(); }
 function paddy() { const now = S; tick = setTimeout(() => { if (S !== now || S.over) return; const m = best(S, S.sat || locked(S, 0)); if (m) { S.sat = 0; act(...m); } else { S.sat = 1; pass(); } }, 700); }
 function finish(p) { S.over = true; busy = false; draw(); save(); p < 0 ? show(T.block, T.blockP, T.newg, T.close, start) : show(p ? T.lose : KIT.name() ? KIT.name() + (fr ? ' gagne !' : ' wins!') : T.win, p ? T.loseP : T.winP, T.newg, T.close, start); }
 function show(h, t, a, b, fa) { $('eh').textContent = h; $('ep').textContent = t; $('e1').textContent = a; $('e2').textContent = b; $('e1').onclick = () => { $('end').classList.remove('on'); fa && fa(); }; $('e2').onclick = () => $('end').classList.remove('on'); $('end').classList.add('on'); }
-function start() { clearTimeout(tick); S = deal(); begin(); }
+function start() { clearTimeout(tick); clear(); $('end').classList.remove('on'); S = deal(); begin(); }
 // one tap plays a card in the middle when that is the only place for it. A hand card that could also be discarded is lifted: tapped again it goes to the middle, or a tap on a lit pile chooses.
 // A card that only fits the four piles is lifted too, and a second tap on a pile discards it, so a slip never ends the turn.
 function tap(a, e) {
@@ -279,10 +309,11 @@ touch({
   other: (z, c) => { const b = { t: z.dataset.t, i: +z.dataset.i }; if (pick && can(S, pick, b)) act(pick, b); else if (pick) { pick = null; draw(); } else nope(c); }
 });
 // passing is always allowed; it asks once more, so a stray tap never gives the turn away
-$('go').onclick = () => { if (busy || S.turn || S.over) return; if (sure || (!plays(S).length && !throws(S).length)) return pass(); sure = true; pick = null; draw(); };
-$('undo').onclick = () => { if (busy || !hist.length || S.turn) return; const h = hist.pop(); pick = null; note = ''; sure = false; glide(() => { S = h; draw(); }); save(); };
-$('newg').onclick = () => { if (S.over) return start(); show(T.sure, T.sureP, T.no, T.yes, null); $('e2').onclick = () => { $('end').classList.remove('on'); start(); }; };
-$('hint').onclick = () => { if (busy || S.turn || S.over) return; const m = best(S); if (!m) return hint($('go')); if (m[1].t === 'dis' || joker(cardOf(S, m[0]))) { pick = m[0]; draw(); } const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`); hint(document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`), z.querySelector('.card:last-child') || z); };
+$('go').onclick = () => { if (busy || S.turn || S.over) return; clear(); if (sure || (!plays(S).length && !throws(S).length)) return pass(); sure = true; pick = null; draw(); };
+$('undo').onclick = () => { if (busy || !hist.length || S.turn) return; const h = hist.pop(); clear(); pick = null; note = ''; sure = false; glide(() => { S = h; draw(); }); save(); };
+// in the arcade (and with easy touch) kit.js has already asked before the click arrives
+$('newg').onclick = () => { if (S.over || KIT.railed || KIT.easy) return start(); show(T.sure, T.sureP, T.no, T.yes, null); $('e2').onclick = () => { $('end').classList.remove('on'); start(); }; };
+$('hint').onclick = () => { if (busy || S.turn || S.over) return; const m = best(S); if (!m) { if (!KIT.railed) return hint($('go')); clear(); $('msg').textContent = T.adv; return; } if (m[1].t === 'dis' || joker(cardOf(S, m[0]))) { pick = m[0]; draw(); } const z = document.querySelector(`[data-t="${m[1].t}"][data-i="${m[1].i}"]:not(.card)`); hint(document.querySelector(`#table .card[data-c="${cardOf(S, m[0])}"]`), z.querySelector('.card:last-child') || z); };
 addEventListener('kit-name', () => S && draw());
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => S && draw(), 80); }); document.fonts?.ready.then(() => S && draw());
 if (location.hash === '#test') window.X = { get S() { return S; }, set S(v) { S = v; }, get busy() { return busy; }, deal, fill, can, play, plays, throws, best, lacks, cardOf, start, locked, redeal, begin };

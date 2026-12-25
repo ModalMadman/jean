@@ -114,8 +114,8 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
   <header>
     <h1>Blockfall</h1>
     <div class="hbtns">
-      <button class="pause" id="reset" type="button">Reset</button>
-      <button class="pause" id="pause" type="button">Pause</button>
+      <button class="pause" id="reset" type="button" data-rail="rare">Reset</button>
+      <button class="pause" id="pause" type="button" data-rail="rare">Pause</button>
     </div>
   </header>
 
@@ -140,11 +140,11 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
   </div>
 
   <div class="pad" id="pad">
-    <button type="button" id="b-left" data-act="left" aria-label="Move left">←</button>
-    <button type="button" id="b-right" data-act="right" aria-label="Move right">→</button>
-    <button type="button" id="b-rot" data-act="rot" aria-label="Rotate">↻</button>
+    <button type="button" id="b-left" data-act="left" data-rail="often" aria-label="Move left">←</button>
+    <button type="button" id="b-right" data-act="right" data-rail="often" aria-label="Move right">→</button>
+    <button type="button" id="b-rot" data-act="rot" data-rail="often" aria-label="Rotate">↻</button>
     <button type="button" id="b-down" data-act="down" aria-label="Move down">↓</button>
-    <button type="button" id="b-drop" data-act="drop" class="word">Drop</button>
+    <button type="button" id="b-drop" data-act="drop" data-rail="often" data-rail-main class="word">Drop</button>
   </div>
   <p class="help">On the board: tap to rotate, drag to move, throw down to drop. A hard throw slams it home.</p>
 </div>
@@ -168,7 +168,7 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
   var canvas = $('board'), ctx = canvas.getContext('2d');
   var nextC = $('next'), nctx = nextC.getContext('2d');
   var wrapEl = $('wrap');
-  var cell = 20, dpr = 1;
+  var cell = 20, dpr = 1, nextK = 1;
   var held = null;   // easy touch: the finger holding the piece
   var S, last = 0, fx = null, confirmReset = false, thrown = null;
 
@@ -402,7 +402,7 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     if (shownNext === S.next) return;
     shownNext = S.next;
     var m = SHAPES[S.next], s = 15, W = 64, H = 36;
-    nctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    nctx.setTransform(dpr * nextK, 0, 0, dpr * nextK, 0, 0);
     nctx.clearRect(0, 0, W, H);
     var minX = 9, maxX = -1, minY = 9, maxY = -1;
     for (var y = 0; y < m.length; y++) for (var x = 0; x < m.length; x++) if (m[y][x]){
@@ -429,7 +429,7 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     if (confirmReset){
       $('over-title').textContent = 'Start over?';
       $('over-text').textContent = 'Your score of ' + S.score + ' will be lost.';
-      $('over-btn').textContent = 'Start over';
+      $('over-btn').textContent = 'No, keep playing'; $('over-btn2').textContent = 'Yes, start over';
     } else if (S.over){
       $('over-title').textContent = 'Stacked out';
       $('over-text').textContent = 'Score ' + S.score + (best ? ' · best ' + best : '');
@@ -447,12 +447,13 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
   function size(){
     var w = wrapEl.clientWidth, h = wrapEl.clientHeight;
     if (!w || !h) return;
-    cell = Math.max(10, Math.floor(Math.min((w - 4) / COLS, (h - 4) / ROWS)));
+    cell = Math.max(6, Math.floor(Math.min((w - 4) / COLS, (h - 4) / ROWS)));
     dpr = window.devicePixelRatio || 1;
     canvas.style.width = COLS * cell + 'px'; canvas.style.height = ROWS * cell + 'px';
     canvas.width = Math.round(COLS * cell * dpr); canvas.height = Math.round(ROWS * cell * dpr);
-    nextC.style.width = '64px'; nextC.style.height = '36px';
-    nextC.width = Math.round(64 * dpr); nextC.height = Math.round(36 * dpr);
+    nextK = innerWidth >= 700 ? 1.7 : 1.2;   // the next piece, bigger on the iPad
+    nextC.style.width = 64 * nextK + 'px'; nextC.style.height = 36 * nextK + 'px';
+    nextC.width = Math.round(64 * nextK * dpr); nextC.height = Math.round(36 * nextK * dpr);
     shownNext = -1;
     if (S){ paint(); paintNext(); }
   }
@@ -574,15 +575,17 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     wrapEl.addEventListener('pointerup', letGo); wrapEl.addEventListener('pointercancel', letGo);
   }
 
+  // Pat's one tip, the first time she starts a game
+  function tip(){ if (window.KIT && KIT.lang !== 'en') KIT.pat('Pèse sur Lâche-la, pis la pièce descend jusqu’en bas d’un coup.', 'bf-drop'); }
   $('over-btn').addEventListener('click', function(){
-    if (confirmReset){ confirmReset = false; fx = null; fresh(); }
-    else if (S.over){ fx = null; fresh(); S.started = true; }
+    if (confirmReset){ confirmReset = false; S.paused = false; }
+    else if (S.over){ fx = null; fresh(); S.started = true; tip(); }
     else if (S.paused) S.paused = false;
-    else S.started = true;
+    else { S.started = true; tip(); }
     last = 0; hud();
   });
   $('over-btn2').addEventListener('click', function(){
-    confirmReset = false; S.paused = false; last = 0; hud();
+    confirmReset = false; fx = null; fresh(); last = 0; hud();
   });
   $('reset').addEventListener('click', function(){
     if (!S.started) return;
@@ -606,6 +609,19 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     else return;
     e.preventDefault();
   });
+  // the arcade calls this when she opens the rules
+  window.ARCADE_PAUSE = function(){ if (live()){ S.paused = true; last = 0; hud(); } };
+
+  // The arcade copies the pad buttons in this order. In the phone's bottom row the left arrow must be left of the right
+  // arrow with either hand (the row is reversed for the left hand); Drop stays last, nearest her hand.
+  function order(){
+    if (!(window.KIT && KIT.railed)) return;
+    var column = parent.matchMedia('(orientation:landscape) and (min-width:900px)').matches;
+    var ids = column ? ['b-left','b-right','b-rot','b-drop'] : KIT.hand === 'left' ? ['b-rot','b-right','b-left','b-drop'] : ['b-rot','b-left','b-right','b-drop'];
+    var now = [].map.call($('pad').children, function(b){ return b.id; }).filter(function(id){ return id !== 'b-down'; });
+    if (now.join() !== ids.join()) ids.forEach(function(id){ $('pad').appendChild($(id)); });
+  }
+  order(); window.addEventListener('resize', order);
   window.addEventListener('resize', size);
   if (window.ResizeObserver) new ResizeObserver(size).observe(wrapEl);
 
@@ -621,5 +637,37 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 })();
 </script>
+<style>
+/* Inside the arcade: the buttons are in the rail. The score stands beside the well, on her hand's side, and the well takes the full height. */
+html.railed .app{max-width:none!important;flex-direction:row;padding:8px 10px;gap:10px}
+html.railed[data-hand=right] .app{flex-direction:row-reverse}
+html.railed header,html.railed .pad,html.railed .help{display:none!important}
+html.railed .stats{display:flex;flex-direction:column;flex:none;align-self:flex-start;width:100px;text-align:center}
+html.railed .stats > div{border-left:0;border-top:1px solid var(--faint);padding:8px 4px}
+html.railed .stats > div:first-child{border-top:0}
+html.railed .next{align-items:center}
+html.railed .k{font-size:16px!important}
+html.railed .v{font-size:28px}
+html.railed .wrap{min-width:0}
+html.railed .over{gap:16px;padding:12px}
+html.railed .over button{min-height:64px;min-width:176px;touch-action:none}
+@media (min-width:700px){
+  html.railed .app{padding:8px 14px;gap:14px}
+  html.railed .stats{width:170px}
+  html.railed .stats > div{padding:14px 8px}
+  html.railed .k{font-size:21px!important}
+  html.railed .v{font-size:44px}
+}
+/* a very low frame (phone on its side): the score in two columns, and the Start and Pause box covers the whole frame */
+@media (max-height:320px){
+  html.railed .stats{display:grid;grid-template-columns:1fr 1fr;width:200px}
+  html.railed .stats > div{padding:2px 4px}
+  html.railed .v{font-size:24px}
+  html.railed .over{position:fixed;z-index:5;gap:8px;padding:6px}
+  html.railed .over h2{font-size:26px}
+  html.railed .over p{display:none}
+  html.railed .over button{min-height:48px}
+}
+</style>
 </body>
 </html>

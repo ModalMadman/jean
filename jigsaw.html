@@ -13,20 +13,30 @@ body{overflow:hidden;font-size:18px}
 main{height:100%;display:flex;flex-direction:column}
 [hidden]{display:none!important}
 #choose{overflow:auto;padding:16px 14px 24px;-webkit-overflow-scrolling:touch}
-#choose h2{max-width:1420px;margin:4px auto 14px;font:700 30px/1.1 var(--num)}
+#choose h2{max-width:1420px;margin:4px auto 12px;font:700 30px/1.1 var(--num)}
+#play:not([hidden]){height:100%;display:flex;flex-direction:column}
+.shelf{max-width:1420px;margin:0 auto 26px}
+#add{display:flex;gap:12px}[data-hand=right] #add{flex-direction:row-reverse}
+#add label{display:flex;align-items:center;justify-content:center;gap:12px;border-radius:14px;font-weight:700;line-height:1.12;text-align:center;cursor:pointer;touch-action:none;padding:8px 10px}
+#add label:active{transform:scale(.98)}
+#cam{flex:1 1 0;min-height:96px;background:var(--acc);color:var(--onacc);font-size:22px}#cam svg{flex:none;width:52px;height:52px}
+#lib{flex:0 0 27%;min-height:64px;border:2px solid var(--ink);font-size:17px}
+#tip{margin:8px 2px 12px;font-size:17px;line-height:1.25;font-weight:600;text-align:center}#tip.bad{color:var(--acc)}
+#mine{display:grid;gap:14px 12px;grid-template-columns:repeat(3,minmax(0,1fr))}#mine.few{grid-template-columns:repeat(2,minmax(0,1fr))}#mine:empty{display:none}
 #pics{max-width:1420px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,clamp(230px,22vw,310px)),1fr));gap:14px}
 @media(orientation:portrait) and (min-width:700px){#pics{grid-template-columns:repeat(3,1fr)}}
-#pics button,#addp{padding:0;border:3px solid #fffdf6;border-radius:12px;background:var(--paper);overflow:hidden;color:var(--ink);font-weight:600;font-size:20px;display:flex;flex-direction:column;text-align:center;cursor:pointer}
-#pics img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-#pics span{padding:9px 6px 10px;width:100%}
-#pics small{display:block;font-size:16px;color:var(--acc)}
-#addp{border:3px dashed var(--acc);align-items:center;justify-content:center;gap:8px;padding:20px 12px;min-height:150px;font-size:21px}
-.own{display:flex;flex-direction:column;gap:8px}.own>button:first-child{flex:1}#pics .rm{display:block;min-height:52px;border:2px solid var(--ink);border-radius:8px;background:transparent;font-size:19px}
-#rm p{font:700 30px/1.1 var(--num)}#rm small{display:block;font-size:18px;margin-bottom:16px}#rm .row{gap:14px}
-#addp svg{width:58px;height:58px}
+.pic{position:relative;width:100%;padding:0;border:3px solid #fffdf6;border-radius:12px;background:var(--paper);overflow:hidden;color:var(--ink);font-weight:600;font-size:20px;display:flex;flex-direction:column;text-align:center;cursor:pointer}
+.pic img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.pic span{padding:9px 4px 10px;width:100%;line-height:1.2}
+.pic small{display:block;font-size:17px;color:var(--acc)}
+.own{display:flex;flex-direction:column;gap:12px}.own .pic span{padding:5px 2px 6px;font-size:17px}
+.own .rm{min-height:50px;border:2px solid var(--ink);border-radius:10px;background:transparent;font-size:18px;font-weight:600}
+.rib{position:absolute;top:4px;right:4px;width:42%;max-width:72px;filter:drop-shadow(0 2px 3px #0008)}
+@media(min-width:700px){#cam{min-height:120px;font-size:32px;gap:20px}#cam svg{width:72px;height:72px}#lib{font-size:23px}#tip{font-size:22px;margin:10px 2px 16px}#mine{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px}#mine.few{grid-template-columns:repeat(4,minmax(0,1fr))}.own .pic span{font-size:20px}.own .rm{min-height:60px;font-size:21px}}
+#rm p{font:700 30px/1.1 var(--num)}#rm small{display:block;font-size:18px;margin-bottom:16px}#rm .row{gap:16px}
 .bar{display:flex;gap:8px;padding:8px 10px;flex-wrap:wrap;align-items:center}
 .bar button,.box button{min-height:52px;padding:0 16px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);font-weight:600;font-size:19px}
-.bar button.on{background:var(--ink);color:var(--page)}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--page)}
 .bar #hint{border:0;border-radius:26px;background:var(--acc);color:var(--onacc);font-weight:700;padding:0 24px}
 #count{margin-left:auto;font-weight:600;font-size:19px;color:var(--dim)}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;background:var(--paper);border-top:1px solid var(--line)}
@@ -34,9 +44,9 @@ main{height:100%;display:flex;flex-direction:column}
 #ghost,#full{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #ghost{opacity:.28}
 #full{opacity:0;transition:opacity 1.2s;z-index:3}#full.on{opacity:1}
-#tray{position:absolute;left:0;right:0;bottom:0;background:var(--page);border-top:3px solid #fffdf6}
-.arr{position:absolute;top:0;bottom:0;width:56px;border:0;background:var(--acc);color:var(--onacc);font-size:34px;font-weight:700;z-index:2000;padding:0}
-#prev{left:0}#nxt{right:0}.arr:disabled{opacity:.25}
+#tray{position:absolute;background:var(--page);box-shadow:0 0 0 3px #fffdf6}
+.arr{position:absolute;border:0;background:var(--acc);color:var(--onacc);font-size:34px;font-weight:700;z-index:2000;padding:0}
+.arr:disabled{opacity:.25}
 .p{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;will-change:transform}
 .p.glide{transition:transform .22s ease-out}
 .p.sel{filter:drop-shadow(0 0 3px #ffcc00) drop-shadow(0 0 3px #ffcc00) drop-shadow(0 0 7px #ffcc00)}
@@ -45,28 +55,37 @@ main{height:100%;display:flex;flex-direction:column}
 @keyframes lit{50%{filter:drop-shadow(0 0 5px #ffcc00) drop-shadow(0 0 9px #ffcc00) brightness(1.15)}}
 #spot{position:absolute;border:5px solid var(--acc);border-radius:8px;z-index:1500;pointer-events:none;animation:sp .7s ease-in-out 4 forwards;opacity:0}
 @keyframes sp{0%,90%{opacity:1}50%{opacity:.35}100%{opacity:0}}
-#bravo{position:absolute;left:0;right:0;bottom:0;z-index:2100;background:var(--page);border-top:3px solid #fffdf6;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;padding:12px}
+#bravo{position:absolute;z-index:2100;background:var(--page);box-shadow:0 0 0 3px #fffdf6;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;align-content:center;justify-content:center;text-align:center;padding:12px}
 #bravo b{font:700 44px/1 var(--num);color:var(--acc)}
-#bravo button,.box button.go{min-height:56px;padding:0 26px;border:0;border-radius:28px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:21px}
+#bravo button,.box button.go{min-height:68px;padding:6px 24px;border:0;border-radius:34px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:21px}
 .dlg{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.5);z-index:3000;padding:12px;overflow:auto}
 .box{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:18px;max-width:480px;width:100%;text-align:center}
 .box img{max-width:100%;max-height:34vh;border-radius:8px;display:block;margin:0 auto 12px;border:3px solid #fffdf6}
+#ask .box button,#rm .box button{touch-action:none}.box .row button{min-height:64px;font-size:21px;flex:1 1 0}
 .box p{margin:0 0 10px;font-size:21px;font-weight:600}
-#nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-#nums button{min-height:66px;font:700 30px/1 var(--num);padding:0}
+#nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+#nums.two{grid-template-columns:1fr 1fr}
+#nums button{min-height:68px;font:700 30px/1 var(--num);padding:0}
 #go{width:100%;margin-bottom:14px}
-.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 </style>
 <main>
   <section id="choose">
+    <div class="shelf">
+      <h2 id="mh"></h2>
+      <div id="add"><label for="file" id="cam" class="c"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="14" width="50" height="38" rx="6"/><path d="M20 14l5-8h10l5 8"/><circle cx="30" cy="33" r="10"/></svg><span id="camT"></span></label><label for="file2" id="lib" class="c"></label></div>
+      <p id="tip"></p>
+      <div id="mine"></div>
+    </div>
     <h2 id="hd"></h2>
     <div id="pics"></div>
-    <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="file" accept="image/*" capture="environment" hidden>
+    <input type="file" id="file2" accept="image/*" hidden>
   </section>
-  <section id="play" hidden style="height:100%;display:flex;flex-direction:column">
+  <section id="play" hidden>
     <div class="bar">
-      <button id="back"></button><button id="edges"></button><button id="model"></button><button id="hint"></button>
-      <span id="count"></span>
+      <button id="back" data-rail="rare"></button><button id="model" data-rail="rare"></button><button id="edges" data-rail="often" aria-pressed="false"></button><button id="hint" data-rail="often" data-rail-main data-rail-glow></button>
+      <span id="count" data-rail="info"></span>
     </div>
     <div id="stage">
       <div id="board"><img id="ghost" alt=""><img id="full" alt=""></div>
@@ -76,14 +95,14 @@ main{height:100%;display:flex;flex-direction:column}
     </div>
   </section>
 </main>
-<div class="dlg" id="ask" hidden><div class="box"><img id="askI" alt=""><button class="go" id="go"></button><p id="askP"></p><div id="nums"></div><div class="row"><button id="del"></button><button id="no"></button></div></div></div>
+<div class="dlg" id="ask" hidden><div class="box"><img id="askI" alt=""><button class="go" id="go"></button><p id="askP"></p><div id="nums"></div><div class="row"><button id="no"></button></div></div></div>
 <div class="dlg" id="rm" hidden><div class="box"><img id="rmI" alt=""><p id="rmQ"></p><small id="rmP"></small><div class="row"><button class="go" id="rmNo"></button><button id="rmYes"></button></div></div></div>
 
 <script>
 {
 const T = {
-  fr: { hd: 'Choisissez une image', add: 'Mes photos', back: '\u2039 Images', edges: 'Bords', model: 'Modèle', hint: 'Indice', again: 'Autre casse-tête', ask: 'Combien de morceaux ?', askNew: 'Ou recommencer avec :', go: (a, b) => `Continuer (${a} sur ${b})`, no: 'Fermer', del: 'Effacer cette photo', rm: 'Effacer', rmQ: 'Effacer cette photo ?', rmP: 'Elle reste dans les photos de votre iPad.', rmNo: 'Non, la garder', rmYes: 'Oui, effacer', now: 'Touchez maintenant sa place', count: (a, b) => `${a} sur ${b}`, prog: (a, b) => a === b ? 'Terminé' : `${a} sur ${b}`, photo: 'Ma photo', bad: 'Cette photo ne s’ouvre pas. Essayez-en une autre.' },
-  en: { hd: 'Choose a picture', add: 'My photos', back: '\u2039 Pictures', edges: 'Edges', model: 'Picture', hint: 'Hint', again: 'Another puzzle', ask: 'How many pieces?', askNew: 'Or start again with:', go: (a, b) => `Continue (${a} of ${b})`, no: 'Close', del: 'Delete this photo', rm: 'Delete', rmQ: 'Delete this photo?', rmP: 'It stays in the photos on your iPad.', rmNo: 'No, keep it', rmYes: 'Yes, delete it', now: 'Now tap its place', count: (a, b) => `${a} of ${b}`, prog: (a, b) => a === b ? 'Finished' : `${a} of ${b}`, photo: 'My photo', bad: 'This photo will not open. Try another one.' }
+  fr: { mh: 'Jean’s casse-têtes', cam: 'Prends ton casse-tête en photo', lib: 'Choisis une photo', tip: 'Mets ton casse-tête au milieu de la photo.', hd: 'Choisis une image', back: 'Change d’image', edges: 'Bords', show: 'Montre l’image', hide: 'Cache l’image', hint: 'Aide-moi', again: 'Fais-en un autre', ask: 'Choisis combien de morceaux', askNew: 'Ou recommence avec :', go: (a, b) => `Continue (${a} sur ${b})`, no: 'Laisse faire', rm: 'Efface', rmQ: 'Tu effaces cette photo ?', rmP: 'Le casse-tête va partir du jeu.', rmNo: 'Garde-la', rmYes: 'Efface-la', now: 'Pèse sur sa place', count: (a, b) => `${a} sur ${b}`, prog: (a, b) => a === b ? 'Fini' : `${a} sur ${b}`, fresh: 'Commence-le', bad: 'Cette photo-là s’ouvre pas. Essaye une autre photo.' },
+  en: { mh: 'Jean’s puzzles', cam: 'Photograph your puzzle', lib: 'Choose a photo', tip: 'Put your puzzle in the middle of the photo.', hd: 'Choose a picture', back: 'Change picture', edges: 'Edges', show: 'Show picture', hide: 'Hide picture', hint: 'Help me', again: 'Do another one', ask: 'Choose how many pieces', askNew: 'Or start again with:', go: (a, b) => `Continue (${a} of ${b})`, no: 'Cancel', rm: 'Delete', rmQ: 'Delete this photo?', rmP: 'The puzzle will be removed from the game.', rmNo: 'Keep it', rmYes: 'Delete it', now: 'Press its place', count: (a, b) => `${a} of ${b}`, prog: (a, b) => a === b ? 'Finished' : `${a} of ${b}`, fresh: 'Start it', bad: 'This photo will not open. Try another photo.' }
 }[KIT.lang];
 const PICS = [['village', 'Village en hiver', 'Winter village'], ['balloons', 'Montgolfières', 'Balloons'], ['harbour', 'Le port', 'The harbour'], ['garden', 'Le jardin', 'The garden'], ['shelf', 'Les étagères', 'The shelves'], ['quilt', 'La courtepointe', 'The quilt']]
   .map(([id, f, e]) => ({ id, src: `pic-${id}.jpg`, name: KIT.lang === 'fr' ? f : e }));
@@ -92,32 +111,44 @@ const EASY = KIT.easy, AW = EASY ? 78 : 56;
 const $ = id => document.getElementById(id), stage = $('stage'), boardEl = $('board'), tray = $('tray');
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-let photos = load('puzzle-photos', []), games = load('puzzle-games', {});
-for (const [i, k] of [['hd', 'hd'], ['back', 'back'], ['edges', 'edges'], ['model', 'model'], ['hint', 'hint'], ['again', 'again'], ['no', 'no'], ['rmQ', 'rmQ'], ['rmP', 'rmP'], ['rmNo', 'rmNo'], ['rmYes', 'rmYes']]) $(i).textContent = T[k];
+let photos = load('puzzle-photos', []), games = load('puzzle-games', {}), done = load('puzzle-done', {});   // done: her own photos finished at least once
+for (const [i, k] of [['mh', 'mh'], ['camT', 'cam'], ['lib', 'lib'], ['hd', 'hd'], ['back', 'back'], ['edges', 'edges'], ['hint', 'hint'], ['again', 'again'], ['no', 'no'], ['rmQ', 'rmQ'], ['rmP', 'rmP'], ['rmNo', 'rmNo'], ['rmYes', 'rmYes']]) $(i).textContent = T[k];
+
+// A press on the arcade's own box (the OK of the rules) can end in a click on the game under it: only a press begun in the game counts.
+let felt = 0; for (const t of ['pointerdown', 'pointerup']) addEventListener(t, () => { felt = Date.now(); }, true);
+addEventListener('click', e => { if (e.isTrusted && e.detail && e.target.tagName !== 'INPUT' && Date.now() - felt > 700) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 
 // ---------- choosing a picture ----------
 const placed = g => g.p.filter(p => p[3]).length;
+const RIB = '<svg class="rib" viewBox="0 0 60 78" aria-hidden="true"><path fill="#c4001a" d="M17 38L9 76l12-7 8 8 4-34zM43 38l8 38-12-7-8 8-4-34z"/><path fill="#ffcc00" stroke="#a37400" stroke-width="1.5" d="M30 2l6.5 5 8-1.5 3 7.6 7.6 3-1.5 8 5 6.5-5 6.5 1.5 8-7.6 3-3 7.6-8-1.5-6.5 5-6.5-5-8 1.5-3-7.6-7.6-3 1.5-8-5-6.5 5-6.5-1.5-8 7.6-3 3-7.6 8 1.5z"/><circle cx="30" cy="30" r="17" fill="#fffdf6" stroke="#a37400" stroke-width="1.5"/><path d="M21 31l6.5 6.5L40 24" fill="none" stroke="#c4001a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function chooser() {
-  S = null; $('play').hidden = true; $('choose').hidden = false;
-  const box = $('pics'); box.innerHTML = '';
-  [...photos.map(p => ({ ...p, name: T.photo, own: true })), ...PICS].forEach(p => {
+  S = null; $('play').hidden = true; $('choose').hidden = false; $('mine').innerHTML = $('pics').innerHTML = ''; tip();
+  [...photos.map(p => ({ ...p, own: true })), ...PICS].forEach(p => {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span'), g = games[p.id];
-    i.src = p.src; i.alt = ''; s.textContent = p.name;
-    if (g) { const m = document.createElement('small'); m.textContent = T.prog(placed(g), g.p.length); s.append(m); }
-    b.append(i, s); b.onclick = () => ask(p);
-    if (!p.own) return box.append(b);
-    const d = document.createElement('div'), x = document.createElement('button'); d.className = 'own'; x.className = 'rm'; x.textContent = T.rm; x.onclick = () => remove(p); d.append(b, x); box.append(d);
+    b.className = 'pic'; i.src = p.src; i.alt = ''; b.append(i, s); b.onclick = () => ask(p);
+    if (!p.own) { s.textContent = p.name; if (g) { const m = document.createElement('small'); m.textContent = T.prog(placed(g), g.p.length); s.append(m); } return $('pics').append(b); }
+    s.textContent = g ? T.prog(placed(g), g.p.length) : done[p.id] ? T.prog(1, 1) : T.fresh; if (done[p.id]) b.insertAdjacentHTML('beforeend', RIB);
+    const d = document.createElement('div'), x = document.createElement('button'); d.className = 'own'; x.className = 'rm'; x.textContent = T.rm; x.onclick = () => remove(p); d.append(b, x); $('mine').append(d);
   });
-  const a = document.createElement('button'); a.id = 'addp';
-  a.innerHTML = '<svg viewBox="0 0 60 60" fill="none" stroke="#ffcc00" stroke-width="4" stroke-linejoin="round"><rect x="5" y="14" width="50" height="38" rx="6"/><path d="M20 14l5-8h10l5 8"/><circle cx="30" cy="33" r="10"/></svg>';
-  a.append(T.add); a.onclick = () => $('file').click(); box.prepend(a);
-  const c = $('choose'), fits = () => { if (EASY) box.querySelectorAll('button').forEach(b => { b.style.touchAction = c.scrollHeight > c.clientHeight + 1 ? 'pan-y' : 'none'; }); }; fits(); setTimeout(fits, 300);
+  $('mine').className = photos.length <= (innerWidth < 700 ? 2 : 4) ? 'few' : '';
+  $('choose').scrollTop = 0; fits(); setTimeout(fits, 300); invite();
+}
+const tip = bad => { $('tip').textContent = bad ? T.bad : T.tip; $('tip').classList.toggle('bad', !!bad); };
+// the pictures let the page scroll only when it is longer than the screen
+const fits = () => { const c = $('choose'); if (EASY) c.querySelectorAll('button').forEach(b => { b.style.touchAction = c.scrollHeight > c.clientHeight + 1 ? 'pan-y' : 'none'; }); };
+// Pat speaks French only. His invitation is said once ever, so it waits until no box of the arcade is over the game.
+const pat = (t, k) => KIT.lang === 'fr' && KIT.pat(t, k);
+function invite() {
+  let busy = false; try { busy = !!parent.document.querySelector('.dlg:not([hidden])'); } catch (e) {}
+  if (S) return; if (busy && KIT.railed) return void setTimeout(invite, 700);
+  pat('Mammy, t’as fini un vrai casse-tête ? Prends-le en photo, pis refais-le icitte.', 'jig-photo');
 }
 // deleting a photo always asks first
+const forget = id => { delete games[id]; delete done[id]; };
 function remove(p) {
   $('rmI').src = p.src; $('rm').hidden = false;
   $('rmNo').onclick = () => { $('rm').hidden = true; };
-  $('rmYes').onclick = () => { photos = photos.filter(q => q.id !== p.id); delete games[p.id]; store('puzzle-photos', photos); store('puzzle-games', games); $('rm').hidden = true; chooser(); };
+  $('rmYes').onclick = () => { photos = photos.filter(q => q.id !== p.id); forget(p.id); store('puzzle-photos', photos); store('puzzle-games', games); store('puzzle-done', done); $('rm').hidden = true; chooser(); };
 }
 function ask(p) {
   const g = games[p.id], on = g && placed(g) < g.p.length;
@@ -126,29 +157,49 @@ function ask(p) {
   $('go').onclick = () => { $('ask').hidden = true; open(p, g); };
   const small = Math.min(innerWidth, innerHeight * 1.2) - 16;
   $('nums').innerHTML = '';
-  SIZES.filter(([c]) => small / c >= (EASY ? 60 : 40)).forEach(z => { const b = document.createElement('button'); b.textContent = z[0] * z[1]; b.onclick = () => { $('ask').hidden = true; open(p, null, z); }; $('nums').append(b); });
-  $('del').hidden = !p.own; $('del').textContent = T.del; $('del').onclick = () => { $('ask').hidden = true; remove(p); };
+  SIZES.filter(([c], i) => !i || small / c >= (EASY ? 60 : 40)).forEach(z => { const b = document.createElement('button'); b.textContent = z[0] * z[1]; if (on) b.setAttribute('data-ask', ''); b.onclick = () => { $('ask').hidden = true; open(p, null, z); }; $('nums').append(b); });
+  $('nums').classList.toggle('two', $('nums').children.length % 3 > 0 && $('nums').children.length < 5);
   $('ask').hidden = false;
 }
 $('no').onclick = () => { $('ask').hidden = true; };
 $('ask').onclick = e => { if (e.target === $('ask')) $('ask').hidden = true; };
-$('file').onchange = async () => {
-  const f = $('file').files[0]; $('file').value = ''; if (!f) return;
-  const url = URL.createObjectURL(f), im = new Image(); im.src = url;
-  try { await im.decode(); } catch (e) { $('hd').textContent = T.bad; return; }
-  // keep the middle of the photo, 4 by 3 (or 3 by 4 when it is upright)
-  const w = im.naturalWidth, h = im.naturalHeight, A = h > w ? 3 / 4 : 4 / 3, cw = Math.min(w, h * A), ch = cw / A, k = Math.min(1, 1300 / Math.max(cw, ch));
-  const c = document.createElement('canvas'); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
-  c.getContext('2d').drawImage(im, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-  const p = { id: 'ph' + Date.now(), src: c.toDataURL('image/jpeg', .8) };
-  photos.unshift(p);
-  while (photos.length > 8 || !store('puzzle-photos', photos)) { const old = photos.length > 1 ? photos.pop() : null; if (!old) break; delete games[old.id]; }
-  $('hd').textContent = T.hd; chooser(); ask({ ...p, own: true });
-};
+// Keep the middle of the photo, 4 by 3 (or 3 by 4 when it is upright), small enough that 8 photos fit on the device.
+const ROOM = 270000;
+function pack(im) {
+  const w = im.naturalWidth, h = im.naturalHeight, A = h > w ? 3 / 4 : 4 / 3, cw = Math.min(w, h * A), ch = cw / A, c = document.createElement('canvas'); let src = '';
+  for (const [max, q] of [[1300, .8], [1300, .7], [1200, .65], [1100, .6], [1000, .55], [860, .5], [700, .5]]) {
+    const k = Math.min(1, max / Math.max(cw, ch)); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+    c.getContext('2d').drawImage(im, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, c.width, c.height);
+    src = c.toDataURL('image/jpeg', q); if (src.length <= ROOM) break;
+  }
+  return src;
+}
+const picture = async src => { const im = new Image(); im.src = src; await im.decode(); return im; };
+async function addPhoto(input) {
+  const f = input.files[0]; input.value = ''; if (!f) return;
+  const url = URL.createObjectURL(f); let im;
+  try { im = await picture(url); } catch (e) { tip(true); return; } finally { URL.revokeObjectURL(url); }
+  const p = { id: 'ph' + Date.now(), src: pack(im) };
+  photos.unshift(p); while (photos.length > 8) forget(photos.pop().id);
+  // no room left: first make her older, bigger photos smaller; only then let the oldest go
+  if (!store('puzzle-photos', photos)) for (const o of photos) if (o.src.length > ROOM) try { o.src = pack(await picture(o.src)); } catch (e) {}
+  while (!store('puzzle-photos', photos) && photos.length > 1) forget(photos.pop().id);
+  store('puzzle-games', games); store('puzzle-done', done); chooser(); ask({ ...p, own: true });
+}
+// The two photo buttons are labels of the file inputs: the camera opens from her own press, with no script in between.
+// When the stick slides, the browser makes no click: the end of the touch then opens it, if the browser allows it.
+for (const [l, i] of [['cam', 'file'], ['lib', 'file2']]) {
+  let at = null; $(i).onchange = () => addPhoto($(i));
+  $(l).addEventListener('touchstart', e => { const t = e.touches[0]; at = [t.clientX, t.clientY]; }, { passive: true });
+  $(l).addEventListener('touchend', e => {
+    const t = e.changedTouches[0], d = at ? Math.hypot(t.clientX - at[0], t.clientY - at[1]) : 0; at = null;
+    if (EASY && d > 12 && d <= 110 && navigator.userActivation?.isActive) { if (e.cancelable) e.preventDefault(); $(i).click(); }
+  });
+}
 
 // ---------- the puzzle ----------
 // S.p[i] = [x, y, group, fixed, inTray], x and y counted in pieces from the top left of the board
-let S = null, img = null, C, R, cw, ch, m, bx, by, SW, SH, slot, perRow, rows, trayH, page = 0, els = [], paths = [], z = 10, onlyEdges = false, showModel = true;
+let S = null, img = null, C, R, cw, ch, m, bx, by, SW, SH, slot, cap, box, tall, page = 0, els = [], paths = [], z = 10, onlyEdges = false, showModel = true;   // box: where the pieces wait [x, y, width, height]; tall: it stands beside the board
 const rnd = s => () => { s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0; return ((s ^ s >>> 13) >>> 0) / 4294967296; };
 async function open(p, g, size) {
   const im = new Image(); im.src = p.src; try { await im.decode(); } catch (e) { return; }
@@ -158,12 +209,13 @@ async function open(p, g, size) {
     const n = c * r, order = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     g = { c, r, seed: 1 + Math.floor(Math.random() * 1e9), p: order.map((_, i) => [0, 0, i, 0, 1]), order };
   }
-  S = g; S.id = p.id; games[p.id] = S; C = S.c; R = S.r; page = 0; onlyEdges = false; $('edges').classList.remove('on');
+  S = g; S.id = p.id; games[p.id] = S; C = S.c; R = S.r; page = 0; edges(false); for (const k of ['edges', 'model', 'hint']) $(k).disabled = false;
   sel = -1; $('choose').hidden = true; $('play').hidden = false; $('bravo').hidden = true; $('full').classList.remove('on');
   $('ghost').src = $('full').src = p.src; model(true); build(); save();
 }
 function save() { if (S) { games[S.id] = S; store('puzzle-games', games); } }
-function model(v) { showModel = v; $('ghost').style.display = v ? '' : 'none'; $('model').classList.toggle('on', v); }
+function model(v) { showModel = v; $('ghost').style.display = v ? '' : 'none'; $('model').textContent = v ? T.hide : T.show; }
+function edges(v) { onlyEdges = v; $('edges').setAttribute('aria-pressed', v); }
 
 // the outline of a piece; edges between two pieces share the same bump, turned the other way
 function edgeList() {
@@ -191,14 +243,18 @@ function outline(i, E) {
 function layout() {
   SW = stage.clientWidth; SH = stage.clientHeight;
   slot = Math.round(Math.min(EASY ? 142 : 124, Math.max(EASY ? 70 : 62, Math.min(SW / 6, SH / 5.2))));
-  $('prev').style.width = $('nxt').style.width = AW + 'px';
   const A = img.naturalWidth / img.naturalHeight, fit = r => Math.min(SW - 24, (SH - r * slot - 30) * A);
-  rows = 1; while (rows < 3 && fit(rows + 1) >= fit(1) - 1 && SH - (rows + 1) * slot - fit(1) / A > slot) rows++;
-  trayH = rows * slot + 9;
-  const w = Math.max(120, fit(rows)); cw = w / C; ch = w / A / R; m = Math.ceil(Math.min(cw, ch) * .3) + 2;
-  bx = (SW - w) / 2; by = Math.max(10, (SH - trayH - w / A) / 2);
-  Object.assign(boardEl.style, { left: bx + 'px', top: by + 'px', width: w + 'px', height: w / A + 'px' });
-  tray.style.height = trayH + 'px'; for (const k of ['prev', 'nxt']) { $(k).style.top = SH - trayH + 'px'; }
+  let rows = 1; while (rows < 3 && fit(rows + 1) >= fit(1) - 1 && SH - (rows + 1) * slot - fit(1) / A > slot) rows++;
+  // the pieces wait under the board, or beside it on her hand's side when that makes a bigger board (an upright photo on the iPad)
+  const beside = Math.min(SW - slot - 36, (SH - 24) * A), aside = SW >= 700 && beside > fit(rows) * 1.02, w = Math.max(120, aside ? beside : fit(rows)), h = w / A, left = KIT.hand !== 'right';
+  const tw = SW - w - 24, th = rows * slot + 9; box = aside ? [left ? 0 : SW - tw, 0, tw, SH] : [0, SH - th, SW, th]; tall = box[3] > box[2];
+  cw = w / C; ch = h / R; m = Math.ceil(Math.min(cw, ch) * .3) + 2;
+  bx = aside ? (left ? tw + 12 : 12) : (SW - w) / 2; by = Math.max(10, ((aside ? SH : SH - th) - h) / 2);
+  Object.assign(boardEl.style, { left: bx + 'px', top: by + 'px', width: w + 'px', height: h + 'px' });
+  const at = (e, x, y, w, h) => Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }), [x, y, W, H] = box;
+  at(tray, ...box); at($('bravo'), ...box);
+  if (tall) { at($('prev'), x, y, W, AW); at($('nxt'), x, y + H - AW, W, AW); } else { at($('prev'), x, y, AW, H); at($('nxt'), x + W - AW, y, AW, H); }
+  $('prev').textContent = tall ? '\u25B2\uFE0E' : '\u25C0\uFE0E'; $('nxt').textContent = tall ? '\u25BC\uFE0E' : '\u25B6\uFE0E';
 }
 function build() {
   boardEl.style.zIndex = boardEl.style.background = ''; layout(); els.forEach(e => e.remove()); els = []; paths = [];
@@ -223,12 +279,12 @@ function place(i, glide) {
   e.style.transform = `translate(${bx + p[0] * cw - m}px,${by + p[1] * ch - m}px)`; e.style.zIndex = p[3] ? 2 : e.style.zIndex > 2 ? e.style.zIndex : ++z;
 }
 function draw(glide) {
-  let list = inTray(); if (onlyEdges && !list.length) { onlyEdges = false; $('edges').classList.remove('on'); list = inTray(); }
-  const one = Math.floor((SW - 12) / slot) * rows, many = list.length > one, aw = many ? AW + 2 : 4;
-  perRow = Math.max(1, Math.floor((SW - 2 * aw) / slot)); const n = perRow * rows, pages = Math.max(1, Math.ceil(list.length / n));
+  let list = inTray(); if (onlyEdges && !list.length) { edges(false); list = inTray(); }
+  const [X, Y, W, H] = box, many = list.length > Math.floor((W - 8) / slot) * Math.floor((H - 8) / slot), aw = many ? 2 * AW + 4 : 8;
+  const across = Math.max(1, Math.floor((W - (tall ? 8 : aw)) / slot)), down = Math.max(1, Math.floor((H - (tall ? aw : 8)) / slot)), pages = Math.max(1, Math.ceil(list.length / (across * down))); cap = across * down;
   page = Math.min(page, pages - 1); $('prev').hidden = $('nxt').hidden = !many; $('prev').disabled = !page; $('nxt').disabled = page >= pages - 1;
-  const shown = list.slice(page * n, page * n + n), s = Math.min(1.15, (slot - 4) / (Math.max(cw, ch) + 2 * m)), gx = (SW - perRow * slot) / 2;
-  show = shown.map((i, k) => ({ i, x: gx + (k % perRow + .5) * slot, y: SH - trayH + 6 + (Math.floor(k / perRow) + .5) * slot }));
+  const shown = list.slice(page * cap, page * cap + cap), s = Math.min(1.15, (slot - 4) / (Math.max(cw, ch) + 2 * m)), gx = X + (W - across * slot) / 2, gy = Y + (H - down * slot) / 2;
+  show = shown.map((i, k) => ({ i, x: gx + (k % across + .5) * slot, y: gy + (Math.floor(k / across) + .5) * slot }));
   const at = new Map(show.map(q => [q.i, q]));
   S.p.forEach((p, i) => {
     if (!p[4]) return place(i, glide);
@@ -246,8 +302,8 @@ const xy = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r
 // Animations never block: another tap can come at any time.
 stage.addEventListener('pointerdown', e => {
   if (!S || e.target.closest('button') || !$('bravo').hidden) return; e.preventDefault();
-  if (Date.now() - tapped < 220) return; tapped = Date.now(); unlight(); const [x, y] = xy(e);
-  if (y > SH - trayH) {
+  if (Date.now() - tapped < 350) return; tapped = Date.now(); unlight(); const [x, y] = xy(e);
+  if (x > box[0] && x < box[0] + box[2] && y > box[1]) {
     const q = show.map(q => [Math.hypot(q.x - x, q.y - y), q.i]).sort((a, b) => a[0] - b[0])[0];
     if (q && q[0] < slot * .8) { sel = sel === q[1] ? -1 : q[1]; draw(); }
   } else if (sel >= 0) put(sel, x, y);
@@ -259,11 +315,11 @@ function put(i, x, y) {
   const p = S.p[i], c = i % C, r = Math.floor(i / C), dx = Math.abs((x - bx) / cw - c - .5), dy = Math.abs((y - by) / ch - r - .5), from = getComputedStyle(els[i]).transform;
   if (dx < .5 + 14 / cw && dy < .5 + 14 / ch) {
     // its slot at the bottom goes to one other piece, so the rest stay where they are
-    const list = inTray(), n = show.length, at = show.findIndex(q => q.i === i), next = list[page * perRow * rows + n] ?? (at < n - 1 ? show[n - 1].i : null);
+    const list = inTray(), n = show.length, at = show.findIndex(q => q.i === i), next = list[page * cap + n] ?? (at < n - 1 ? show[n - 1].i : null);
     if (at >= 0 && next != null && next !== i) { const o = S.order; o.splice(o.indexOf(next), 1); o.splice(o.indexOf(i), 0, next); }
     sel = -1; p[0] = c; p[1] = r; p[2] = -1; p[3] = 1; p[4] = 0; draw(); save(); const to = els[i].style.transform, last = S.p.every(p => p[3]);
     if (!CALM) { fly(i, [{ transform: from }, { transform: to }], { duration: 230, easing: 'cubic-bezier(.25,.8,.25,1)' }); const f = document.createElement('div'); f.className = 'yes'; Object.assign(f.style, { left: bx + c * cw + 'px', top: by + r * ch + 'px', width: cw + 'px', height: ch + 'px' }); stage.append(f); f.onanimationend = () => f.remove(); }
-    if (last) { const now = S; setTimeout(() => S === now && won(), 700); }
+    if (last) { const now = S; if (photos.some(q => q.id === S.id)) { done[S.id] = 1; store('puzzle-done', done); } setTimeout(() => S === now && won(), 700); }
     return;
   }
   const t = (ox, k = 1) => `translate(${x - (cw / 2 + m) * k + ox}px,${y - (ch / 2 + m) * k}px) scale(${k})`, red = 'drop-shadow(0 0 3px #ff2f43) drop-shadow(0 0 8px #ff2f43)', plain = 'drop-shadow(0 0 0 #ff2f4300) drop-shadow(0 0 0 #ff2f4300)';
@@ -271,7 +327,8 @@ function put(i, x, y) {
   fly(i, [{ transform: from, filter: plain, offset: 0 }, { transform: t(0), filter: plain, offset: .24 }, { transform: t(-9), filter: red, offset: .34 }, { transform: t(9), filter: red, offset: .44 }, { transform: t(-7), filter: red, offset: .54 }, { transform: t(5), filter: red, offset: .62 }, { transform: t(0), filter: red, offset: .7 }, { transform: els[i].style.transform, filter: plain, offset: 1 }], { duration: 900, easing: 'ease-out' });
 }
 function won(still) {
-  $('full').classList.add('on'); els.forEach(e => { e.style.zIndex = 1; }); boardEl.style.zIndex = 5; boardEl.style.background = 'none'; $('ghost').style.display = 'none'; $('bravo').hidden = false; $('bravo').style.minHeight = trayH + 'px';
+  $('full').classList.add('on'); els.forEach(e => { e.style.zIndex = 1; }); boardEl.style.zIndex = 5; boardEl.style.background = 'none'; $('ghost').style.display = 'none'; $('bravo').hidden = false; for (const k of ['edges', 'model', 'hint']) $(k).disabled = true;
+  if (!still && done[S.id]) pat('Deux fois le même casse-tête. Chapeau, mammy !');
 }
 function unlight() { document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')); $('spot')?.remove(); boardEl.style.zIndex = ''; }
 $('hint').onclick = () => {
@@ -282,12 +339,19 @@ $('hint').onclick = () => {
   Object.assign(s.style, { left: bx + i % C * cw + 'px', top: by + Math.floor(i / C) * ch + 'px', width: cw + 'px', height: ch + 'px' }); stage.append(s); s.onanimationend = unlight;
 };
 $('prev').onclick = () => { page--; draw(); }; $('nxt').onclick = () => { page++; draw(); };
-$('edges').onclick = () => { if (!S) return; onlyEdges = !onlyEdges; page = 0; $('edges').classList.toggle('on', onlyEdges); draw(); };
+$('edges').onclick = () => { if (!S) return; edges(!onlyEdges); page = 0; draw(); };
 $('model').onclick = () => model(!showModel);
 $('back').onclick = $('again').onclick = () => { save(); unlight(); boardEl.style.zIndex = ''; els.forEach(e => e.remove()); els = []; chooser(); };
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (S) build(); }, 150); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (S) build(); else { $('mine').className = photos.length <= (innerWidth < 700 ? 2 : 4) ? 'few' : ''; fits(); } }, 150); });
+for (const p of photos) if (games[p.id] && placed(games[p.id]) === games[p.id].p.length) done[p.id] = 1;   // finished before the ribbons existed
 chooser();
 }
 </script>
+<style>
+html.railed .bar{display:none}
+@media(max-height:360px){html.railed .box img{display:none}html.railed .dlg{padding:6px}html.railed .box{padding:10px 14px;max-width:640px}html.railed .box p{margin:0 0 6px}html.railed #nums{margin-bottom:10px}html.railed #go{margin-bottom:8px}}
+html.railed #stage{border-top:0}
+html.railed #choose{height:100%;padding:12px 12px 20px}
+</style>
 </body>
 </html>

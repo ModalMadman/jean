@@ -1,4 +1,4 @@
-/* Shared by Solitaire and Crapette: FreeCell's cards, its gliding moves and its touch rule (one tap moves a card; a slip under 50 px is still a tap; a longer slide drags). */
+/* Shared by Solitaire and Crapette: FreeCell's cards, its gliding moves and its touch rule (one tap moves a card; a slip under 50 px, or 90 px with easy touch, is still a tap; a longer slide drags). */
 window.CARDS = (() => {
   const SU = ['\u2663\uFE0E', '\u2666\uFE0E', '\u2665\uFE0E', '\u2660\uFE0E'], RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   const suit = c => c % 4, rank = c => (c % 52) >> 2, red = c => suit(c) === 1 || suit(c) === 2, GLIDE = 240, $ = id => document.getElementById(id);
@@ -31,7 +31,7 @@ window.CARDS = (() => {
     });
     document.addEventListener('pointermove', e => {
       if (!d || e.pointerId !== d.id || !d.src) return;
-      if (!d.on && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 50) {
+      if (!d.on && Math.hypot(e.clientX - d.x, e.clientY - d.y) > (window.KIT?.easy ? 90 : 50)) {
         d.on = true; const all = d.src.t === 'col' ? [...d.card.parentElement.querySelectorAll('.card[data-c]')].slice([...d.card.parentElement.querySelectorAll('.card[data-c]')].indexOf(d.card)) : [d.card], r0 = d.card.getBoundingClientRect(), cs = getComputedStyle(d.card);
         g.style.setProperty('--cw', r0.width + 'px'); g.style.setProperty('--ch', r0.height + 'px'); g.style.setProperty('--r', cs.borderTopLeftRadius);
         g.innerHTML = all.map(c => { const n = c.cloneNode(true); n.style.cssText = `top:${c.getBoundingClientRect().top - r0.top}px;left:0`; return n.outerHTML; }).join(''); all.forEach(c => { c.style.visibility = 'hidden'; });

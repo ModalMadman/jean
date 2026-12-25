@@ -41,8 +41,8 @@ h1{margin:0;font:700 15px/1 var(--num);letter-spacing:.14em;text-transform:upper
 <main>
   <header>
     <h1>Nonograms</h1>
-    <button id="menu" type="button" aria-expanded="false" aria-controls="picks">Puzzles</button>
-    <p id="status"></p>
+    <button id="menu" data-rail="rare" type="button" aria-expanded="false" aria-controls="picks">Puzzles</button>
+    <p id="status" data-rail="info"></p>
   </header>
   <div class="picks" id="picks" hidden></div>
 <style>
@@ -78,18 +78,20 @@ h1{margin:0;font:700 15px/1 var(--num);letter-spacing:.14em;text-transform:upper
 .seg button:active{transform:scale(.98)}
 .sw{width:18px;height:18px;border-radius:2px;background:currentColor;display:inline-block}
 .sx{font-size:20px;line-height:1}
+.sx::before{content:"\2715"}
+#mF{order:-1}
 .help{margin:0;color:var(--dim);font-size:13px;line-height:1.3;text-align:center}
 .rc.hl,.cc.hl{background:var(--tintc)}
 </style>
   <div class="tools">
     <div class="act">
-      <button id="undo" type="button" disabled>Undo</button>
-      <button id="reset" type="button">Restart</button>
-      <button id="next" type="button">Next puzzle</button>
+      <button id="undo" data-rail="often" type="button" disabled>Undo</button>
+      <button id="reset" data-rail="rare" type="button">Restart</button>
+      <button id="next" data-rail="often" data-rail-main type="button" hidden>Next puzzle</button>
     </div>
     <div class="seg" role="group" aria-label="Mark">
-      <button id="mF" type="button" class="on" aria-pressed="true"><span class="sw"></span>Fill</button>
-      <button id="mX" type="button" aria-pressed="false"><span class="sx">&#x2715;</span>Cross</button>
+      <button id="mX" data-rail="often" type="button" aria-pressed="false"><span class="sx"></span>Cross</button>
+      <button id="mF" data-rail="often" type="button" class="on" aria-pressed="true"><span class="sw"></span>Fill</button>
     </div>
   </div>
   <p class="help" id="help">Tap a square to mark it, or drag to mark a line.</p>
@@ -148,7 +150,7 @@ function picks(){
   const cnt={};
   const rnd=[5,10,15,20].map(s=>{const k='r'+s,on=st.cur===k;return `<button data-i="${k}" class="rnd ${on?'on':''}">${on?'New random':'Random'}<small>${s} by ${s}</small></button>`}).join('');
   const SY={mix:'Mixed',asym:'Asymmetric only',sym:'Symmetric only'};
-  $('picks').innerHTML=`<button data-s="1" class="rnd">Random shapes<small>${SY[st.sym||'mix']}</small></button>`+rnd+P.map((p,i)=>{
+  $('picks').innerHTML=`<button data-close="1" class="shut">Close</button><button data-s="1" class="rnd">Random shapes<small>${SY[st.sym||'mix']}</small></button>`+rnd+P.map((p,i)=>{
     const sz=p.g.length, k=cnt[sz]=(cnt[sz]||0)+1, d=st.done[i];
     return `<button data-i="${i}" class="${i===st.cur?'on':''} ${d?'done':''}">${d?p.n:'Puzzle '+k}<small>${sz} by ${sz}</small></button>`;
   }).join('');
@@ -157,12 +159,13 @@ function picks(){
 }
 function menu(o){$('picks').hidden=!o;$('menu').setAttribute('aria-expanded',o);if(o){const on=$('picks').querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}}
 $('menu').onclick=()=>menu($('picks').hidden);
+$('menu').dataset.railLabel=window.KIT?.lang==='en'?'Puzzles':'Choisis une grille';
 // The help line goes away once a way of marking has been used a few times.
 function used(){st.hd=(st.hd||0)+1;if(st.hd===6)$('help').hidden=true}
 // Clue width depends on which font actually loaded, so measure a digit instead of assuming.
 const mctx=document.createElement('canvas').getContext('2d');
 function digitW(){mctx.font='600 100px '+getComputedStyle(gridEl).fontFamily;return mctx.measureText('0123456789').width/1000+.03}
-$('picks').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.s){const o=['mix','asym','sym'];st.sym=o[(o.indexOf(st.sym||'mix')+1)%3];save();picks();return}menu(false);const i=t.dataset.i;if(i[0]==='r'){if(st.cur===i||!st.r[i]||st.done[i])fresh(i);open(i)}else open(+i)};
+$('picks').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.close){menu(false);return}if(t.dataset.s){const o=['mix','asym','sym'];st.sym=o[(o.indexOf(st.sym||'mix')+1)%3];save();picks();return}menu(false);const i=t.dataset.i;if(i[0]==='r'){if(st.cur===i||!st.r[i]||st.done[i])fresh(i);open(i)}else open(+i)};
 
 function open(i){
   if(typeof i==='string'&&!st.r[i])fresh(i);
@@ -177,7 +180,7 @@ function build(){
   // The whole board always fits the screen: pick the biggest square size that leaves room for the clues.
   const wr=gridEl.parentElement, W=wr.clientWidth-14, H=wr.clientHeight-14;
   const dg=digitW(), tw=Math.max(...rowC.map(r=>r.length?r:[0]).map(r=>dg*r.join('').length+.35*(r.length-1))), th=Math.max(...colC.map(c=>Math.max(1,c.length)));
-  let u=130,fs=22,cw=0,chh=0;
+  let u=window.KIT?.railed?200:130,fs=22,cw=0,chh=0;
   for(;u>=8;u--){fs=Math.max(10,Math.min(Math.max(22,Math.round(u*.3)),Math.round(u*.76)));cw=Math.ceil(fs*tw+8);chh=Math.ceil(fs*1.05*th+6);if(cw+C*u<=W&&chh+R*u<=H)break}
   u=Math.max(8,u);
   let h='<div class="cn"></div>';
@@ -211,8 +214,10 @@ function paintAll(){
 }
 function status(){
   gridEl.classList.toggle('won',won);
-  $('next').classList.toggle('on',won);
+  $('next').classList.toggle('on',won);$('next').hidden=!won;
   $('undo').disabled=!hist.length||won;
+  // beside the game, a solved grid has one thing left to do: go on to the next one
+  if(window.KIT?.railed)for(const id of ['undo','mX','mF'])$(id).hidden=won;
   const solved=Object.keys(st.done).filter(k=>k[0]!=='r').length;
   $('status').textContent=won?'Solved!':`${solved} of ${P.length} solved`+(st.rs?`, ${st.rs} random`:'');
 }
@@ -293,5 +298,24 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(pz)bui
 open(typeof st.cur==='string'?st.cur:Math.min(st.cur||0,P.length-1));
 }
 </script>
+<style>
+.picks .shut{display:none}
+/* inside the arcade: the frame is only the grid; the puzzle list covers it */
+html.railed header,html.railed .tools,html.railed .help{display:none!important}
+html.railed main{padding:8px;gap:0}
+html.railed.g-nonograms .picks{left:0;right:0;top:0!important;bottom:0;max-height:none;border:0;border-radius:0;box-shadow:none;padding:14px;gap:12px!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:auto;grid-auto-rows:minmax(64px,1fr)}
+html.railed.g-nonograms .picks[hidden]{display:none}
+html.railed.g-nonograms .picks button{min-height:64px!important;font-size:21px!important;padding:4px 8px;text-align:center;border:2px solid var(--line);touch-action:none}
+html.railed.g-nonograms .picks button.on{border-color:var(--ink)}
+html.railed.g-nonograms .picks button small{font-size:19px!important}
+html.railed.g-nonograms .picks .shut{display:block;grid-column:1/3;justify-self:stretch;background:var(--acc);border-color:var(--acc);color:var(--onacc);border-radius:40px;font-weight:700}
+html.railed[data-hand=right].g-nonograms .picks .shut{grid-column:4/6}
+@media (max-width:560px){
+html.railed.g-nonograms .picks{padding:8px;gap:10px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(48px,1fr)}
+html.railed.g-nonograms .picks button{min-height:48px!important;font-size:16px!important;line-height:1.05;padding:2px}
+html.railed.g-nonograms .picks button small{font-size:16px!important}
+html.railed[data-hand=right].g-nonograms .picks .shut{grid-column:3/5}
+}
+</style>
 </body>
 </html>
