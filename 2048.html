@@ -201,10 +201,10 @@ html.railed .ov{gap:20px;touch-action:none}
 html.railed .ov p{font-size:21px}
 html.railed .ov .btns{flex-direction:column;align-items:stretch;gap:20px;width:min(100%,340px)}
 html.railed.g-2048 .ov .btns button{min-height:84px!important;font-size:26px!important}
-/* a wide frame: the score stands beside the board, on the side of her hand */
+/* a wide frame: the board stands right beside the arcade's buttons; the score is on the far side */
 @media (min-aspect-ratio:11/10){
-html.railed main{flex-direction:row;gap:12px}
-html.railed[data-hand=right] main{flex-direction:row-reverse}
+html.railed main{flex-direction:row-reverse;gap:12px;justify-content:flex-end!important}
+html.railed[data-hand=right] main{flex-direction:row}
 html.railed .scores{flex-direction:column}
 html.railed .sc{min-width:118px}
 html.railed .board{--w:min(100vh - 24px,100vw - 166px)}

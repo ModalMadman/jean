@@ -639,8 +639,11 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
 </script>
 <style>
 /* Inside the arcade: the buttons are in the rail. The score stands beside the well, on her hand's side, and the well takes the full height. */
-html.railed .app{max-width:none!important;flex-direction:row;padding:8px 10px;gap:10px}
-html.railed[data-hand=right] .app{flex-direction:row-reverse}
+/* the well sits right beside the arcade's buttons, so her eyes do not travel; the score is on the far side */
+html.railed .app{max-width:none!important;flex-direction:row-reverse;padding:8px 10px;gap:10px}
+html.railed[data-hand=right] .app{flex-direction:row}
+html.railed .wrap{justify-content:flex-start!important}html.railed .wrap .well{margin-left:0!important;margin-right:auto!important}
+html.railed[data-hand=right] .wrap{justify-content:flex-end!important}html.railed[data-hand=right] .wrap .well{margin-left:auto!important;margin-right:0!important}
 html.railed header,html.railed .pad,html.railed .help{display:none!important}
 html.railed .stats{display:flex;flex-direction:column;flex:none;align-self:flex-start;width:100px;text-align:center}
 html.railed .stats > div{border-left:0;border-top:1px solid var(--faint);padding:8px 4px}

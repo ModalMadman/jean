@@ -434,17 +434,21 @@ html.railed .readout{align-items:center;flex:none}
   html.railed .readout .k{font-size:19px!important}
   html.railed .readout .v{font-size:28px!important}
 }
-/* a wide frame (iPad on its side): the levels and the count stand beside the board, on her hand's side, so the board gets the full height */
+/* a wide frame (iPad on its side): the board stands right beside the arcade's buttons, so her eyes do not travel; the levels and the count are on the far side */
 @media (min-width:700px) and (min-aspect-ratio:1/1){
-  html.railed .app{display:grid;grid-template-columns:172px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;row-gap:28px}
-  html.railed .levels{grid-area:1/1;grid-template-columns:1fr}
-  html.railed .readout{grid-area:2/1;flex-direction:column;gap:14px}
+  html.railed.g-minesweeper .app,html.railed.easy.g-minesweeper .app{max-width:none!important;width:100%}
+  html.railed .app{display:grid;grid-template-columns:minmax(0,1fr) 172px;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;row-gap:28px}
+  /* everything is kept together beside the arcade's buttons: the empty room goes to the far side */
+  html.railed .wrap{justify-content:flex-start!important}html.railed .wrap .board{margin-left:0!important;margin-right:auto!important}
+  html.railed[data-hand=right] .wrap{justify-content:flex-end!important}html.railed[data-hand=right] .wrap .board{margin-left:auto!important;margin-right:0!important}
+  html.railed .levels{grid-area:1/2;grid-template-columns:1fr}
+  html.railed .readout{grid-area:2/2;flex-direction:column;gap:14px}
   html.railed .status{flex:none;white-space:normal;min-height:26px;order:3}
-  html.railed .wrap{grid-area:1/2/4/3;height:100%}
-  html.railed[data-hand=right] .app{grid-template-columns:minmax(0,1fr) 172px}
-  html.railed[data-hand=right] .levels{grid-column:2}
-  html.railed[data-hand=right] .readout{grid-column:2}
-  html.railed[data-hand=right] .wrap{grid-column:1}
+  html.railed .wrap{grid-area:1/1/4/2;height:100%}
+  html.railed[data-hand=right] .app{grid-template-columns:172px minmax(0,1fr)}
+  html.railed[data-hand=right] .levels{grid-column:1}
+  html.railed[data-hand=right] .readout{grid-column:1}
+  html.railed[data-hand=right] .wrap{grid-column:2}
 }
 /* a very low frame (phone on its side): levels in a row beside the board, which scrolls */
 @media (max-height:320px){
