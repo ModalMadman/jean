@@ -169,6 +169,7 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
   var nextC = $('next'), nctx = nextC.getContext('2d');
   var wrapEl = $('wrap');
   var cell = 20, dpr = 1;
+  var held = null;   // easy touch: the finger holding the piece
   var S, last = 0, fx = null, confirmReset = false, thrown = null;
 
   function emptyBoard(){
@@ -210,7 +211,7 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     var t = S.next; S.next = draw7();
     var m = copy(SHAPES[t]);
     S.cur = {t:t, m:m, x:Math.floor((COLS - m.length) / 2), y:t === 0 ? -1 : 0};
-    S.dropAcc = 0; S.lockAcc = 0; S.resets = 0; thrown = null;
+    S.dropAcc = 0; S.lockAcc = 0; S.resets = 0; thrown = null; held = null;
     if (hits(m, S.cur.x, S.cur.y)){ S.over = true; saveBest(); }
   }
   function live(){ return S.started && !S.paused && !S.over; }
@@ -315,6 +316,7 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     // Classic rule: no landing timer. A grounded piece locks on the next gravity beat.
     S.dropAcc += dt;
     var iv = interval();
+    if (held){ S.dropAcc = 0; return; }   // easy touch: the piece waits while it is held
     while (S.dropAcc >= iv){
       S.dropAcc -= iv;
       if (hits(S.cur.m, S.cur.x, S.cur.y + 1)){ lock(); return; }
@@ -384,6 +386,11 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
       for (y = 0; y < c.m.length; y++) for (x = 0; x < c.m.length; x++){
         if (!c.m[y][x]) continue;
         if (gy !== c.y && gy + y >= 0) block(ctx, (c.x + x) * cell, (gy + y) * cell, cell, col, true);
+      }
+      for (y = 0; y < c.m.length; y++) for (x = 0; x < c.m.length; x++){
+        if (c.m[y][x] && c.y + y >= 0){
+          if (held){ ctx.fillStyle = 'rgba(255,204,0,.55)'; ctx.fillRect((c.x + x) * cell - 3, (c.y + y) * cell - 3, cell + 6, cell + 6); }   // the held piece glows
+        }
       }
       for (y = 0; y < c.m.length; y++) for (x = 0; x < c.m.length; x++){
         if (c.m[y][x] && c.y + y >= 0) block(ctx, (c.x + x) * cell, (c.y + y) * cell, cell, col);
@@ -487,7 +494,7 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
   var g = null;
   canvas.addEventListener('pointerdown', function(e){
     if (!live()) return;
-    if (EASY){ if (Date.now() - lastTap > 300){ lastTap = Date.now(); turn(); } return; }   // easy touch: a touch turns the piece, sliding does nothing
+    if (EASY) return;   // easy touch has its own way of dragging, below
     thrown = null;
     g = {x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, t:Date.now(), moved:false, id:e.pointerId,
          tr:[{x:e.clientX, y:e.clientY, t:Date.now()}], sm:[]};
@@ -528,6 +535,44 @@ window.claude={hot:{snapshot:f=>{take=f},ready:start=>{let d={};try{d=JSON.parse
     hud();
   });
   canvas.addEventListener('pointercancel', function(){ g = null; });
+
+  // Easy touch: grab anywhere on or beside the board and the piece follows the finger, left, right and down.
+  // A step needs most of a square, so a trembling hand does not move it. A short touch that moves nothing turns the piece.
+  // No throwing: letting go only lets the piece fall again.
+  if (EASY){
+    wrapEl.style.touchAction = 'none';
+    wrapEl.addEventListener('pointerdown', function(e){
+      if (!live() || held || e.target.closest('button')) return;
+      e.preventDefault();
+      held = {id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now(), cx:0, cy:0, moved:false, log:[]};
+      try { wrapEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    wrapEl.addEventListener('pointermove', function(e){
+      if (!held || e.pointerId !== held.id) return;
+      if (!live()){ held = null; return; }
+      var h = held, dx = (e.clientX - h.x) / cell, dy = (e.clientY - h.y) / cell, now = Date.now(), a;
+      while (Math.abs(dx - h.cx) > .7){
+        a = dx > h.cx ? 1 : -1;
+        if (!move(a)){ h.x = e.clientX - h.cx * cell; break; }   // against a wall or a block: the finger can go on without a debt
+        h.cx += a; h.moved = true; h.log.push({t:now, d:a});
+      }
+      while (dy - h.cy > .8){
+        if (!soft()){ h.y = e.clientY - h.cy * cell; break; }
+        h.cy++; h.moved = true;
+      }
+      if (dy < h.cy - .5) h.y = e.clientY - (h.cy - .5) * cell;   // a finger that goes back up can pull down again at once
+    });
+    var letGo = function(e){
+      if (!held || e.pointerId !== held.id) return;
+      var h = held, now = Date.now(), k = h.log.length - 1; held = null;
+      if (!live() || e.type !== 'pointerup') return;
+      // one sideways step made as the finger lifts is a slip: take it back
+      if (k > 0 && now - h.log[k].t < 90 && h.log[k].d !== h.log[k - 1].d) move(-h.log[k].d);
+      if (!h.moved && now - h.t < 600 && now - lastTap > 250){ lastTap = now; turn(); }
+      hud();
+    };
+    wrapEl.addEventListener('pointerup', letGo); wrapEl.addEventListener('pointercancel', letGo);
+  }
 
   $('over-btn').addEventListener('click', function(){
     if (confirmReset){ confirmReset = false; fx = null; fresh(); }
