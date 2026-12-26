@@ -2,7 +2,7 @@
 
 Dix-huit jeux dans une seule application pour iPad.
 
-Lien : https://modalmadman.github.io/arcade/
+Lien : https://modalmadman.github.io/jean/
 
 Les mots de Mot à mot et de Cinq lettres viennent de an-array-of-french-words (licence MIT, tirée de la liste de Letterpress).
 
