@@ -15,7 +15,7 @@ self.WHO = {
   shelf: ["Jean’s casse-têtes", "Jean’s puzzles"],
   news: ["Choisis ton jeu, mammy. Bon jeu !", "Choose your game, mammy. Have fun!"],
   icon: ["Dora", "Dora"],
-  iconv: 2,
+  iconv: 3,
   files: ["wall-current.webp", "wall-road.webp", "wall-squares.webp", "dora.webp", "dora-cligne.webp"],
   // the wallpapers: file, size of the pattern. Another one every Monday
   walls: [["wall-road.webp", 960], ["wall-current.webp", 840], ["wall-squares.webp", 840]],
