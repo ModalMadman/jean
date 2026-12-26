@@ -17,6 +17,8 @@ self.WHO = {
   icon: ["Dora", "Dora"],
   iconv: 3,
   files: ["wall-current.webp", "wall-road.webp", "wall-squares.webp", "dora.webp", "dora-cligne.webp"],
+  // the colours to begin with: teal, with her wallpaper. The switch in Réglages also has Nord
+  colours: "teal",
   // the wallpapers: file, size of the pattern. Another one every Monday
   walls: [["wall-road.webp", 960], ["wall-current.webp", 840], ["wall-squares.webp", 840]],
   // Dora, and what Pat says when she is there. every: days between two visits
