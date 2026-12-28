@@ -1,6 +1,8 @@
 /* Whose arcade this is. Everything personal is here and in the files named here; the icons and the two manifests are the only others that differ.
    Do not change store or cache: her saved games are kept under those names. */
 self.WHO = {
+  // the animal of Chacun son coin
+  beast: { name: "Dora", she: true, face: "dora-tete.webp", whole: "dora.webp" },
   id: "jean",
   call: "mammy",
   title: "Jean's arcade",
@@ -16,7 +18,7 @@ self.WHO = {
   news: ["Choisis ton jeu, mammy. Bon jeu !", "Choose your game, mammy. Have fun!"],
   icon: ["Dora", "Dora"],
   iconv: 3,
-  files: ["wall-current.webp", "wall-road.webp", "wall-squares.webp", "dora.webp", "dora-cligne.webp"],
+  files: ["wall-current.webp", "wall-road.webp", "wall-squares.webp", "dora.webp", "dora-cligne.webp", "dora-tete.webp"],
   // the colours to begin with: teal, with her wallpaper. The switch in Réglages also has Nord
   colours: "teal",
   // the wallpapers: file, size of the pattern. Another one every Monday
